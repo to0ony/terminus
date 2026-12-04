@@ -1,15 +1,61 @@
-import { useSearchParams } from 'react-router'
+import { useEffect, useState } from 'react'
+import { useLocation, useSearchParams } from 'react-router'
 import type { SortState } from './tableModel'
 
 export const pageSizes = [25, 50, 100]
 
+/** Parametri koji otvaraju nešto jednokratno, pa se ne pamte (npr. dodavanje stanice). */
+const transient = ['add']
+
+const storageKey = (path: string) => `terminus-table:${path}`
+
+/** Adresa bez jednokratnih parametara, za pamćenje. */
+function persistable(params: URLSearchParams): string {
+  const copy = new URLSearchParams(params)
+  transient.forEach((key) => copy.delete(key))
+  return copy.toString()
+}
+
 /**
  * Stanje tablice u adresi: filtri (po nazivu), `sort` i `desc`, `page` i
  * `size`. Promjena filtra ili redoslijeda vraća na prvu stranicu, pa se prikaz
- * može podijeliti poveznicom i preživi osvježavanje.
+ * može podijeliti poveznicom i preživi osvježavanje. Zadnje stanje se pamti u
+ * kartici preglednika: povratak na popis iz izbornika ili breadcrumbsa (adresa
+ * bez parametara) vraća filtre, redoslijed i stranicu.
  */
 export function useTableParams(defaultPageSize = 25) {
-  const [searchParams, setSearchParams] = useSearchParams()
+  const [urlParams, setSearchParams] = useSearchParams()
+  const { pathname, key } = useLocation()
+
+  // Prazna adresa pri otvaranju vraća zapamćeno stanje. Vrijedi već u prvom
+  // prikazu (npr. za početnu vrijednost polja pretrage), a efekt ga upiše u adresu.
+  const [saved] = useState(() => {
+    const value = sessionStorage.getItem(storageKey(pathname))
+    return value && persistable(urlParams) === '' ? new URLSearchParams(value) : null
+  })
+  // Dok adresa nije promijenjena (svaka promjena daje novi key), vrijedi zapamćeno.
+  const [openedKey] = useState(key)
+  const restoring = saved !== null && key === openedKey
+  const searchParams = restoring ? saved : urlParams
+
+  useEffect(() => {
+    if (restoring) {
+      setSearchParams(
+        (params) => {
+          saved.forEach((value, key) => params.set(key, value))
+          return params
+        },
+        { replace: true },
+      )
+      return
+    }
+    const current = persistable(urlParams)
+    if (current) {
+      sessionStorage.setItem(storageKey(pathname), current)
+    } else {
+      sessionStorage.removeItem(storageKey(pathname))
+    }
+  }, [pathname, urlParams, saved, restoring, setSearchParams])
 
   const update = (change: (params: URLSearchParams) => void, keepPage = false) =>
     setSearchParams(
