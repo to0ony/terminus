@@ -6,6 +6,7 @@ import { formatNumber } from '@/lib/format'
 import { locationTypeLabel } from './locationTypes'
 import type { StopTableRow } from './queries'
 import { StopAccess } from './StopAccess'
+import { StatusBadge } from '@/components/StatusBadge'
 
 const dateFormat = new Intl.DateTimeFormat('hr-HR', { dateStyle: 'short' })
 
@@ -34,9 +35,9 @@ export const stopColumns: DataColumn<StopTableRow>[] = [
           </Badge>
         )}
         {!stop.isActive && (
-          <Badge size="xs" variant="light" color="gray" tt="none">
+          <StatusBadge size="xs" status="neutral">
             Neaktivna
-          </Badge>
+          </StatusBadge>
         )}
       </Group>
     ),
@@ -124,9 +125,9 @@ export const stopColumns: DataColumn<StopTableRow>[] = [
     sortKey: 'IsActive',
     hiddenByDefault: true,
     cell: ({ stop }) => (
-      <Badge variant="light" color={stop.isActive ? 'green' : 'gray'} tt="none">
+      <StatusBadge status={stop.isActive ? 'ok' : 'neutral'}>
         {stop.isActive ? 'Aktivna' : 'Neaktivna'}
-      </Badge>
+      </StatusBadge>
     ),
   },
   {

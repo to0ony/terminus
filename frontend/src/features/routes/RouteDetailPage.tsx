@@ -48,6 +48,7 @@ import { routeTypeLabel } from './routeTypes'
 import { TimetableGrid } from './TimetableGrid'
 import { routeLabel } from './routeLabel'
 import { showError } from '@/lib/notify'
+import { StatusBadge } from '@/components/StatusBadge'
 
 /** Linija i njezin vozni red za odabrani dan i smjer (?date=YYYY-MM-DD&dir=0|1). */
 export function RouteDetailPage() {
@@ -131,11 +132,7 @@ export function RouteDetailPage() {
               {routeTypeLabel(route.data.routeType)}
               {agency && ` · ${agency.name}`}
             </Text>
-            {!route.data.isActive && (
-              <Badge variant="light" color="gray">
-                Neaktivna
-              </Badge>
-            )}
+            {!route.data.isActive && <StatusBadge status="neutral">Neaktivna</StatusBadge>}
           </Group>
           {route.data.description && <Text size="sm">{route.data.description}</Text>}
         </Stack>

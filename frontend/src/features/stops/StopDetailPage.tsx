@@ -36,6 +36,7 @@ import { StopDialog } from './StopDialog'
 import { StopLocation } from './StopLocation'
 import { StopPdfDialog } from './StopPdfDialog'
 import { showError } from '@/lib/notify'
+import { StatusBadge } from '@/components/StatusBadge'
 
 /** Stanica: podaci, linije koje na njoj staju i polasci za dan (?date=, ?route=). */
 export function StopDetailPage() {
@@ -123,9 +124,9 @@ export function StopDetailPage() {
               </Badge>
             )}
             {!stop.data.isActive && (
-              <Badge variant="light" color="gray">
+              <StatusBadge status="neutral" size="lg">
                 Neaktivna
-              </Badge>
+              </StatusBadge>
             )}
           </Group>
           <Text size="sm" c="dimmed">

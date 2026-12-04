@@ -83,8 +83,17 @@ import {
 import { routeLabel } from '@/features/routes/routeLabel'
 import { formatDate } from '@/lib/format'
 import { isCtrl, isTyping } from '@/lib/keyboard'
+import { StatusBadge } from '@/components/StatusBadge'
 
 const noCalendar = '00000000-0000-0000-0000-000000000000'
+
+/** Status sezone kao značka: trenutna je u redu, buduća dolazi, istekla je prošla. */
+const seasonStatus = {
+  current: 'ok',
+  upcoming: 'warning',
+  expired: 'neutral',
+  other: 'neutral',
+} as const
 
 /** Širina oznaka u zaglavlju, da kontrole stoje u stupcu. */
 const labelWidth = 72
@@ -248,21 +257,11 @@ export function SchedulePage() {
                 allowDeselect={false}
               />
               {group.status !== 'other' && (
-                <Badge
-                  variant="light"
-                  color={
-                    group.status === 'current'
-                      ? 'green'
-                      : group.status === 'upcoming'
-                        ? 'orange'
-                        : 'gray'
-                  }
-                  tt="none"
-                >
+                <StatusBadge status={seasonStatus[group.status]} size="lg">
                   {group.status === 'upcoming' && group.startDate
                     ? `buduća · počinje ${formatDate(group.startDate)}`
                     : statusLabel[group.status]}
-                </Badge>
+                </StatusBadge>
               )}
             </Group>
           )}

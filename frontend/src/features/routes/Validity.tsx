@@ -1,7 +1,8 @@
-import { Badge, Group, Text, Tooltip } from '@mantine/core'
+import { Group, Text, Tooltip } from '@mantine/core'
 import dayjs from 'dayjs'
 import { expiryWarningDays } from '@/features/dashboard/validity'
 import { formatDate } from '@/lib/format'
+import { StatusBadge } from '@/components/StatusBadge'
 
 /**
  * Razdoblje voznog reda linije (kalendari njezinih vožnji). Istekao ili onaj
@@ -22,15 +23,15 @@ export function Validity({ from, to }: { from: string | null; to: string | null 
         {formatDate(from)} – {formatDate(to)}
       </Text>
       {daysLeft < 0 ? (
-        <Badge size="xs" variant="light" color="red" tt="none">
+        <StatusBadge size="xs" status="error">
           isteklo
-        </Badge>
+        </StatusBadge>
       ) : (
         daysLeft < expiryWarningDays && (
           <Tooltip label={`Vozni red vrijedi još ${daysLeft + 1} d.`}>
-            <Badge size="xs" variant="light" color="yellow" tt="none">
+            <StatusBadge size="xs" status="warning">
               uskoro istječe
-            </Badge>
+            </StatusBadge>
           </Tooltip>
         )
       )}

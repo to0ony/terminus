@@ -1,4 +1,4 @@
-import { Anchor, Badge, Text } from '@mantine/core'
+import { Anchor, Text } from '@mantine/core'
 import { Link } from 'react-router'
 import type { DataColumn } from '@/components/DataTable/tableModel'
 import { formatNumber } from '@/lib/format'
@@ -6,6 +6,7 @@ import type { RouteTableRow } from './queries'
 import { RouteBadge } from './RouteBadge'
 import { RouteTypeIcon } from './RouteTypeIcon'
 import { Validity } from './Validity'
+import { StatusBadge } from '@/components/StatusBadge'
 
 const dateFormat = new Intl.DateTimeFormat('hr-HR', { dateStyle: 'short' })
 
@@ -87,9 +88,9 @@ export function routeColumns(showAgency: boolean): DataColumn<RouteTableRow>[] {
       sortKey: 'IsActive',
       width: 110,
       cell: ({ route }) => (
-        <Badge variant="light" color={route.isActive ? 'green' : 'gray'} tt="none">
+        <StatusBadge status={route.isActive ? 'ok' : 'neutral'}>
           {route.isActive ? 'Aktivna' : 'Neaktivna'}
-        </Badge>
+        </StatusBadge>
       ),
     },
     {
