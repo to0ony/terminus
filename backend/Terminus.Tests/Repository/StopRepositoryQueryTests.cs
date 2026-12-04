@@ -47,6 +47,7 @@ public class StopRepositoryQueryTests
             HasTrips = true,
             HasCoordinates = false,
             RouteId = Guid.NewGuid(),
+            HasActiveAlert = true,
             SortBy = sortBy,
             SortDescending = descending
         };
@@ -56,6 +57,7 @@ public class StopRepositoryQueryTests
             .ToQueryString();
 
         Assert.Contains("FROM stops", sql);
+        Assert.Contains("service_alert_entities", sql);
         Assert.Contains("ORDER BY", sql);
     }
 

@@ -17,6 +17,12 @@ public class RouteFilter
     /// <summary>Samo linije čije vožnje staju na stanici (kolodvor: na njegovim peronima).</summary>
     public Guid? StopId { get; set; }
 
+    /// <summary>
+    /// Linije na koje se odnosi aktivna obavijest (true) ili nijedna (false): izravno,
+    /// na stanici, preko cijele mreže prijevoznika ili vrste prijevoza.
+    /// </summary>
+    public bool? HasActiveAlert { get; set; }
+
     public RouteSortField SortBy { get; set; } = RouteSortField.Default;
     public bool SortDescending { get; set; }
     public int Page { get; set; } = 1;

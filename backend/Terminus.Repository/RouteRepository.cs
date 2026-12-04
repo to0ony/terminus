@@ -128,6 +128,17 @@ public class RouteRepository(TerminusDbContext context) : IRouteRepository
                 .Any(st => st.StopId == stopId || st.Stop.ParentStationId == stopId)));
         }
 
+        // Selektor vrijedi za liniju ako se sva zadana polja slažu (GTFS-RT: I unutar selektora).
+        if (filter.HasActiveAlert is bool hasActiveAlert)
+        {
+            var entities = ActiveAlertEntities.Query(context, DateTime.UtcNow)
+                .Where(e => e.RouteId != null || e.AgencyId != null || e.RouteType != null);
+            query = query.Where(r => entities.Any(e =>
+                (e.RouteId == null || e.RouteId == r.Id) &&
+                (e.AgencyId == null || e.AgencyId == r.AgencyId) &&
+                (e.RouteType == null || e.RouteType == r.RouteType)) == hasActiveAlert);
+        }
+
         return query;
     }
 

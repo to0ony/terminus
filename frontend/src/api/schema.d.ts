@@ -1923,6 +1923,7 @@ export interface paths {
             parameters: {
                 query?: {
                     HasTrips?: boolean;
+                    HasActiveAlert?: boolean;
                     StopId?: string;
                     SortBy?: components["schemas"]["RouteSortField"];
                     SortDescending?: boolean;
@@ -4937,6 +4938,7 @@ export interface paths {
                 query?: {
                     WheelchairBoarding?: components["schemas"]["WheelchairBoarding"];
                     HasTrips?: boolean;
+                    HasActiveAlert?: boolean;
                     HasCoordinates?: boolean;
                     RouteId?: string;
                     SortBy?: components["schemas"]["StopSortField"];

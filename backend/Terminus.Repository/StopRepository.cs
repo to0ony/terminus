@@ -173,6 +173,13 @@ public class StopRepository(TerminusDbContext context) : IStopRepository
                 .Any(st => (st.StopId == s.Id || st.Stop.ParentStationId == s.Id) && st.Trip.RouteId == routeId));
         }
 
+        if (filter.HasActiveAlert is bool hasActiveAlert)
+        {
+            var entities = ActiveAlertEntities.Query(context, DateTime.UtcNow);
+            query = query.Where(s => entities
+                .Any(e => e.StopId == s.Id || e.StopId == s.ParentStationId) == hasActiveAlert);
+        }
+
         return query;
     }
 

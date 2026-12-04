@@ -29,6 +29,7 @@ public class RouteRepositoryQueryTests
             RouteType = RouteType.Bus,
             HasTrips = true,
             StopId = Guid.NewGuid(),
+            HasActiveAlert = true,
             SortBy = sortBy,
             SortDescending = descending
         };
@@ -38,6 +39,7 @@ public class RouteRepositoryQueryTests
             .ToQueryString();
 
         Assert.Contains("FROM routes", sql);
+        Assert.Contains("service_alert_entities", sql);
         Assert.Contains("ORDER BY", sql);
     }
 

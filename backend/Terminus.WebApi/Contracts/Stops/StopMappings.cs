@@ -60,6 +60,7 @@ public static class StopMappings
         filter.HasTrips = query.HasTrips;
         filter.HasCoordinates = query.HasCoordinates;
         filter.RouteId = query.RouteId;
+        filter.HasActiveAlert = query.HasActiveAlert;
         filter.SortBy = query.SortBy;
         filter.SortDescending = query.SortDescending;
         return filter;

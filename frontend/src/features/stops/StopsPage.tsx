@@ -77,7 +77,7 @@ const yesNo = (yes: string, no: string) => [
 ]
 
 /** Filtri u adresi; „Očisti filtre” briše sve njih. */
-const filterKeys = ['q', 'type', 'active', 'access', 'trips', 'coords', 'route']
+const filterKeys = ['q', 'type', 'active', 'access', 'trips', 'coords', 'route', 'alerts']
 
 const boolParam = (value: string | null) => (value ? value === 'true' : undefined)
 
@@ -150,6 +150,7 @@ export function StopsPage() {
     WheelchairBoarding: table.get('access') ? Number(table.get('access')) : undefined,
     HasTrips: boolParam(table.get('trips')),
     HasCoordinates: boolParam(table.get('coords')),
+    HasActiveAlert: boolParam(table.get('alerts')),
     RouteId: table.get('route') ?? undefined,
     SortBy: (table.sort.key as StopSortField | null) ?? undefined,
     SortDescending: table.sort.descending || undefined,
@@ -272,6 +273,11 @@ export function StopsPage() {
           Object.entries(wheelchairLabels).map(([value, label]) => ({ value, label })),
         )}
         {filterSelect('coords', 'S koordinatama i bez', yesNo('S koordinatama', 'Bez koordinata'))}
+        {filterSelect(
+          'alerts',
+          'S obavijestima i bez',
+          yesNo('S aktivnom obavijesti', 'Bez obavijesti'),
+        )}
         <Group gap="xs" ml="auto">
           {filtered && (
             <Button variant="subtle" leftSection={<IconX size={14} />} onClick={clearFilters}>

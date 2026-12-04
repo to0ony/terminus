@@ -15,6 +15,12 @@ public class StopTableQuery : StopListQuery
     /// <summary>Samo stanice na kojima staju vožnje zadane linije.</summary>
     public Guid? RouteId { get; set; }
 
+    /// <summary>
+    /// Stanice koje aktivna obavijest izravno spominje (true) ili ne (false); obavijest
+    /// za kolodvor vrijedi i za njegove perone. Obavijesti cijele linije se ne broje.
+    /// </summary>
+    public bool? HasActiveAlert { get; set; }
+
     public StopSortField SortBy { get; set; } = StopSortField.Name;
     public bool SortDescending { get; set; }
 }

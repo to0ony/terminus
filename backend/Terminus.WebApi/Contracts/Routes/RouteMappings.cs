@@ -58,6 +58,7 @@ public static class RouteMappings
         var filter = ((RouteListQuery)query).ToFilter();
         filter.HasTrips = query.HasTrips;
         filter.StopId = query.StopId;
+        filter.HasActiveAlert = query.HasActiveAlert;
         filter.SortBy = query.SortBy;
         filter.SortDescending = query.SortDescending;
         return filter;

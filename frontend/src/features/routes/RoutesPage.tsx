@@ -48,7 +48,7 @@ const yesNo = (yes: string, no: string) => [
 ]
 
 /** Filtri u adresi; „Očisti filtre” briše sve njih. */
-const filterKeys = ['q', 'agency', 'type', 'active', 'trips']
+const filterKeys = ['q', 'agency', 'type', 'active', 'trips', 'alerts']
 
 const boolParam = (value: string | null) => (value ? value === 'true' : undefined)
 
@@ -95,6 +95,7 @@ export function RoutesPage() {
     RouteType: table.get('type') ? Number(table.get('type')) : undefined,
     IsActive: boolParam(table.get('active')),
     HasTrips: boolParam(table.get('trips')),
+    HasActiveAlert: boolParam(table.get('alerts')),
     SortBy: (table.sort.key as RouteSortField | null) ?? undefined,
     SortDescending: table.sort.descending || undefined,
     Page: table.page,
@@ -231,6 +232,11 @@ export function RoutesPage() {
         {filterSelect('type', 'Sve vrste', routeTypeOptions)}
         {filterSelect('active', 'Aktivne i neaktivne', yesNo('Aktivne', 'Neaktivne'))}
         {filterSelect('trips', 'S vožnjama i bez', yesNo('S vožnjama', 'Bez vožnji'))}
+        {filterSelect(
+          'alerts',
+          'S obavijestima i bez',
+          yesNo('S aktivnom obavijesti', 'Bez obavijesti'),
+        )}
         <Group gap="xs" ml="auto">
           {filtered && (
             <Button variant="subtle" leftSection={<IconX size={14} />} onClick={clearFilters}>
