@@ -17,7 +17,8 @@ public sealed record AlertRouteRef(
     RouteType RouteType,
     Guid AgencyId);
 
-public sealed record AlertStopRef(Guid Id, string Code, string Name, string? PlatformCode);
+public sealed record AlertStopRef(
+    Guid Id, string Code, string Name, string? PlatformCode, double? Latitude = null, double? Longitude = null);
 
 /// <summary>Ono na što selektori obavijesti pokazuju, po Id-u.</summary>
 public sealed record AlertReferences(

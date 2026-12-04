@@ -113,7 +113,9 @@ public record AlertRouteResponse(
     string? TextColor,
     RouteType RouteType);
 
-public record AlertStopResponse(Guid Id, string Code, string Name, string? PlatformCode);
+/// <param name="Latitude">Položaj za kartu uz obavijest; prazno ako stanica nije smještena.</param>
+public record AlertStopResponse(
+    Guid Id, string Code, string Name, string? PlatformCode, double? Latitude, double? Longitude);
 
 public record ServiceAlertCountsResponse(int Draft, int Active, int Upcoming, int Ended);
 

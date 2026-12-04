@@ -178,7 +178,7 @@ public class ServiceAlertRepository(TerminusDbContext context) : IServiceAlertRe
             ? []
             : await context.Stops.AsNoTracking()
                 .Where(s => stopIds.Contains(s.Id))
-                .Select(s => new AlertStopRef(s.Id, s.Code, s.Name, s.PlatformCode))
+                .Select(s => new AlertStopRef(s.Id, s.Code, s.Name, s.PlatformCode, s.Latitude, s.Longitude))
                 .ToListAsync(cancellationToken);
 
         return new AlertReferences(

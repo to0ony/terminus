@@ -474,7 +474,7 @@ function Editor({ alert, initial }: { alert?: Alert; initial: AlertForm }) {
               description={primary?.description}
               url={primary?.url}
               when={period ? formatPeriod(period) : undefined}
-              routes={form.entities.flatMap((e) => (e.route ? [e.route] : []))}
+              routes={uniqueRoutes(form.entities)}
             />
             <Text size="xs" c="dimmed">
               {published
@@ -544,4 +544,10 @@ function SeverityDot({ color }: { color: string }) {
       }}
     />
   )
+}
+
+/** Linije za pregled, svaka jednom (linija može biti uz više stanica). */
+function uniqueRoutes(entities: AlertForm['entities']) {
+  const routes = entities.flatMap((e) => (e.route ? [e.route] : []))
+  return routes.filter((route, index) => routes.findIndex((r) => r.id === route.id) === index)
 }

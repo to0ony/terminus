@@ -5,17 +5,12 @@ import {
   type LngLatBoundsLike,
   Map,
   NavigationControl,
-  setWorkerUrl,
   type StyleSpecification,
 } from 'maplibre-gl'
-import workerUrl from 'maplibre-gl/dist/maplibre-gl-worker.mjs?url'
 import { useEffect, useRef, useState } from 'react'
 import { MapStylePicker } from './MapStylePicker'
+import './maplibreWorker'
 import { type MapStyleSetting, mapStyleUrl, sharedMapStyle, useMapStyle } from './mapStyles'
-
-// MapLibre traži worker pokraj svog modula, a Vite ga pakira drugamo; ovako
-// worker postaje zasebna datoteka i u razvoju i u buildu.
-setWorkerUrl(workerUrl)
 
 interface MapViewProps extends BoxProps {
   /** Početno područje; bez njega cijeli svijet. */

@@ -5963,6 +5963,10 @@ export interface components {
             code: string;
             name: string;
             platformCode: null | string;
+            /** Format: double */
+            latitude: null | number;
+            /** Format: double */
+            longitude: null | number;
         };
         BikesAllowed: number;
         BulkActiveRequest: {

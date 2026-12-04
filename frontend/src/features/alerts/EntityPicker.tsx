@@ -19,6 +19,7 @@ import { RouteBadge } from '@/features/routes/RouteBadge'
 import { routeTypeIcon, routeTypeLabel, routeTypeOptions } from '@/features/routes/routeTypes'
 import { type Stop, useStops } from '@/features/stops/queries'
 import { emptyEntity, type EntityValue, sameEntity } from './alertForm'
+import { StopMiniMap } from './StopMiniMap'
 
 type Kind = 'route' | 'stop' | 'routeStop' | 'network' | 'routeType'
 
@@ -48,7 +49,10 @@ export function EntityPicker({ value, onChange, error }: EntityPickerProps) {
           {value.map((entity, index) => (
             <Paper key={index} withBorder px="sm" py={6}>
               <Group justify="space-between" wrap="nowrap">
-                <EntityLabel entity={entity} />
+                <Group gap="sm" wrap="nowrap" style={{ minWidth: 0 }}>
+                  {entity.stop && <StopMiniMap stop={entity.stop} />}
+                  <EntityLabel entity={entity} />
+                </Group>
                 <Tooltip label="Ukloni">
                   <ActionIcon
                     variant="subtle"
@@ -114,6 +118,10 @@ export function EntityLabel({ entity }: { entity: EntityValue }) {
           {entity.routeId ? 'na stanici ' : ''}
           {entity.stop.name}
           {entity.stop.platformCode ? ` · ${entity.stop.platformCode}` : ''}
+          <Text span c="dimmed" size="sm">
+            {' '}
+            ({entity.stop.code})
+          </Text>
         </Text>
       </Group>,
     )
@@ -203,6 +211,8 @@ function AddEntity({ onAdd }: { onAdd: (entity: EntityValue) => void }) {
       code: stop.code,
       name: stop.name,
       platformCode: stop.platformCode,
+      latitude: stop.latitude,
+      longitude: stop.longitude,
     }
     switch (kind) {
       case 'route':

@@ -67,7 +67,7 @@ public static class ServiceAlertMappings
                         ? route.ToResponse()
                         : null,
                     e.StopId is Guid stopId && references.Stops.TryGetValue(stopId, out var stop)
-                        ? new AlertStopResponse(stop.Id, stop.Code, stop.Name, stop.PlatformCode)
+                        ? new AlertStopResponse(stop.Id, stop.Code, stop.Name, stop.PlatformCode, stop.Latitude, stop.Longitude)
                         : null))
                 .ToList(),
             alert.PublishedAt,

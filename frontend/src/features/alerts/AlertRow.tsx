@@ -17,7 +17,15 @@ export function AlertRow({ alert, showState = true }: { alert: Alert; showState?
   const text = alert.texts[0]
   const period = relevantPeriod(alert.periods.map((p) => ({ start: p.start, end: p.end ?? null })))
   const color = severityColors[alert.severity]
-  const targets = alert.entities.map((entity, index) => {
+  // Linija na više stanica je jedna značka; stanice uz nju ne idu u redak.
+  const seen = new Set<string>()
+  const targets = alert.entities.flatMap((entity, index) => {
+    const key =
+      entity.route?.id ?? entity.stop?.id ?? entity.agency?.id ?? `type-${entity.routeType}`
+    if (seen.has(key)) {
+      return []
+    }
+    seen.add(key)
     if (entity.route) {
       return <RouteBadge key={index} route={entity.route} size="sm" />
     }
