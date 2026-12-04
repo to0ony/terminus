@@ -20,6 +20,7 @@ public class RoutesController(
     IRouteDiagramService routeDiagramService,
     IRouteTimetableExcelService timetableExcelService,
     IRouteTimetablePdfService timetablePdfService,
+    IRoutePrintService routePrintService,
     IOutputCacheStore outputCache,
     TimeProvider timeProvider) : ControllerBase
 {
@@ -217,6 +218,26 @@ public class RoutesController(
         var pdf = await timetablePdfService.GetPdfAsync(id, timeProvider.GetUtcNow(), cancellationToken);
         return File(pdf.Content, "application/pdf", pdf.FileName);
     }
+
+    /// <summary>
+    /// PDF odabranih linija (najviše 100): za svaku vozni red, shema ili oboje,
+    /// svaki od nove stranice. Linije bez ičega za ispis se preskaču; njihov broj
+    /// je u zaglavlju X-Skipped-Routes. 422 ako ispisa nema ni za jednu.
+    /// </summary>
+    [HttpPost("pdf")]
+    [ProducesResponseType<FileContentResult>(StatusCodes.Status200OK, "application/pdf")]
+    [ProducesResponseType<ValidationProblemDetails>(StatusCodes.Status400BadRequest)]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status404NotFound)]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status422UnprocessableEntity)]
+    public async Task<IActionResult> GetPdf(RoutePdfRequest request, CancellationToken cancellationToken)
+    {
+        var pdf = await routePrintService.GetPdfAsync(request.Ids!, request.ToOptions(), timeProvider.GetUtcNow(), cancellationToken);
+        Response.Headers[SkippedRoutesHeader] = pdf.Skipped.Count.ToString(System.Globalization.CultureInfo.InvariantCulture);
+        return File(pdf.Content, "application/pdf", pdf.FileName);
+    }
+
+    /// <summary>Broj preskočenih linija (bez ičega za ispis) u PDF-u linija.</summary>
+    public const string SkippedRoutesHeader = "X-Skipped-Routes";
 
     /// <summary>
     /// Vozni red linije jednog dana (bez datuma današnji) kao Excel tablica,

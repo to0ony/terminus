@@ -25,6 +25,7 @@ export type RouteDiagramPdfMutation = UseMutationResult<
   RouteDiagramPdfParams
 >
 
+export type RoutePdfRequest = components['schemas']['RoutePdfRequest']
 export type RouteTableRow = components['schemas']['RouteTableRowResponse']
 export type RouteTableParams = NonNullable<paths['/api/routes/table']['get']['parameters']['query']>
 export type RouteSortField = components['schemas']['RouteSortField']
@@ -176,6 +177,26 @@ export function useRouteTimetablePdf(id: string) {
       })
       const blob = unwrap(result) as unknown as Blob
       return { blob, fileName: fileNameOf(result.response) ?? 'vozni-red.pdf' }
+    },
+    meta: { handlesErrors: true },
+  })
+}
+
+/**
+ * PDF odabranih linija: vozni red, shema ili oboje, svaka od nove stranice.
+ * Linije bez ičega za ispis backend preskače i javlja njihov broj (`skipped`);
+ * ako ispisa nema ni za jednu, vraća 422, a ApiError.problems kaže zašto.
+ */
+export function useRoutesPdf() {
+  return useMutation({
+    mutationFn: async (body: RoutePdfRequest): Promise<DownloadedFile & { skipped: number }> => {
+      const result = await api.POST('/api/routes/pdf', { body, parseAs: 'blob' })
+      const blob = unwrap(result) as unknown as Blob
+      return {
+        blob,
+        fileName: fileNameOf(result.response) ?? 'linije.pdf',
+        skipped: Number(result.response.headers.get('X-Skipped-Routes')) || 0,
+      }
     },
     meta: { handlesErrors: true },
   })

@@ -139,14 +139,16 @@ builder.Services.AddScoped<IFeedInfoService, FeedInfoService>();
 builder.Services.AddScoped<ISettingsService, SettingsService>();
 builder.Services.AddScoped<ITimetableService, TimetableService>();
 builder.Services.AddScoped<IRouteTimetableExcelService, RouteTimetableExcelService>();
-builder.Services.AddScoped<IRouteTimetablePdfService, RouteTimetablePdfService>();
+builder.Services.AddScoped<RouteTimetablePdfService>();
+builder.Services.AddScoped<IRouteTimetablePdfService>(sp => sp.GetRequiredService<RouteTimetablePdfService>());
 builder.Services.AddScoped<ILiveMapService, LiveMapService>();
-// Ispis stanica spaja dokumente obaju servisa, pa ih traži kao konkretne tipove.
+// Ispis stanica i linija spaja dokumente više servisa, pa ih traži kao konkretne tipove.
 builder.Services.AddScoped<StopTimetableService>();
 builder.Services.AddScoped<IStopTimetableService>(sp => sp.GetRequiredService<StopTimetableService>());
 builder.Services.AddScoped<RouteDiagramService>();
 builder.Services.AddScoped<IRouteDiagramService>(sp => sp.GetRequiredService<RouteDiagramService>());
 builder.Services.AddScoped<IStopPrintService, StopPrintService>();
+builder.Services.AddScoped<IRoutePrintService, RoutePrintService>();
 builder.Services.AddScoped<ISetupService, SetupService>();
 builder.Services.AddScoped<IGtfsImportService, GtfsImportService>();
 builder.Services.AddScoped<ISeasonService, SeasonService>();

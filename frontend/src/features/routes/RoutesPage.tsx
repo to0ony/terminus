@@ -6,6 +6,7 @@ import {
   IconBuildingCommunity,
   IconCircleCheck,
   IconCircleOff,
+  IconFileTypePdf,
   IconPlus,
   IconSearch,
   IconX,
@@ -32,6 +33,7 @@ import {
 } from './queries'
 import { routeColumns } from './routeColumns'
 import { RouteDialog } from './RouteDialog'
+import { RoutesPdfDialog } from './RoutesPdfDialog'
 import { routeLabel } from './routeLabel'
 import { routeTypeOptions } from './routeTypes'
 
@@ -45,19 +47,24 @@ const filterKeys = ['q', 'agency', 'type', 'active', 'trips']
 
 const boolParam = (value: string | null) => (value ? value === 'true' : undefined)
 
+/** Najviše linija u jednom PDF-u (kao na backendu). */
+const maxPdfRoutes = 100
+
 /** 1 linija, 2–4 linije, 5 linija (i 11–14 linija). */
 const routesNoun = (count: number) =>
   [2, 3, 4].includes(count % 10) && ![12, 13, 14].includes(count % 100) ? 'linije' : 'linija'
 
 /**
  * Linije: tablica s filtrima, slaganjem i izborom stupaca (stanje u adresi), a
- * odabrane linije se mogu aktivirati, deaktivirati ili premjestiti prijevozniku.
+ * odabrane linije se mogu aktivirati, deaktivirati, premjestiti prijevozniku ili
+ * ispisati u PDF.
  */
 export function RoutesPage() {
   const table = useTableParams(50)
   const searchRef = useRef<HTMLInputElement>(null)
   const [search, setSearch] = useState(table.get('q') ?? '')
   const [newOpened, newRoute] = useDisclosure(false)
+  const [pdfOpened, pdf] = useDisclosure(false)
   // Odabrane linije, i s drugih stranica tablice.
   const [selected, setSelected] = useState<Map<string, Route>>(new Map())
   const agencies = useAgencies()
@@ -325,7 +332,26 @@ export function RoutesPage() {
             </Menu.Dropdown>
           </Menu>
         )}
+        <Button
+          size="xs"
+          variant="light"
+          leftSection={<IconFileTypePdf size={14} />}
+          disabled={selected.size > maxPdfRoutes}
+          title={
+            selected.size > maxPdfRoutes
+              ? `Najviše ${maxPdfRoutes} linija u jednom PDF-u`
+              : undefined
+          }
+          onClick={pdf.open}
+        >
+          PDF
+        </Button>
       </BulkBar>
+      <RoutesPdfDialog
+        routes={[...selected.values()].map((route) => ({ id: route.id, label: routeLabel(route) }))}
+        opened={pdfOpened}
+        onClose={pdf.close}
+      />
     </Stack>
   )
 }

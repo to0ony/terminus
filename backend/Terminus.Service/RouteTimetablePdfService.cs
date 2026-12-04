@@ -1,4 +1,5 @@
 using System.Text.RegularExpressions;
+using QuestPDF.Infrastructure;
 using Terminus.Common.Exceptions;
 using Terminus.Model.Common;
 using Terminus.Model.Common.Enums;
@@ -19,12 +20,34 @@ public class RouteTimetablePdfService(
     public async Task<TimetablePdf> GetPdfAsync(Guid routeId, DateTimeOffset now, CancellationToken cancellationToken = default)
     {
         var sheet = await GetSheetAsync(routeId, now, cancellationToken);
-        var agency = await departureRepository.GetPrimaryAgencyAsync(cancellationToken);
-        var settings = await settingsService.GetAsync(cancellationToken);
-
-        var content = RouteTimetableDocument.Generate(sheet, settings.DisplayName ?? agency?.Name);
+        var content = RouteTimetableDocument.Generate(sheet, await OperatorNameAsync(cancellationToken));
         var code = Regex.Replace(sheet.Route.ShortName ?? sheet.Route.Code, "[^A-Za-z0-9_-]", "_");
         return new TimetablePdf(content, $"vozni-red-linija-{code}.pdf");
+    }
+
+    /// <summary>
+    /// Vozni red linije kao dokument za spajanje s drugima; null ako linija ne
+    /// vozi ni u jednom tipu dana.
+    /// </summary>
+    internal async Task<IDocument?> ComposeAsync(Guid routeId, DateTimeOffset now, CancellationToken cancellationToken)
+    {
+        RouteTimetableSheet sheet;
+        try
+        {
+            sheet = await GetSheetAsync(routeId, now, cancellationToken);
+        }
+        catch (UnprocessableException)
+        {
+            return null;
+        }
+        return RouteTimetableDocument.Compose(sheet, await OperatorNameAsync(cancellationToken));
+    }
+
+    /// <summary>Naziv iz postavki, a bez njega prvi uneseni prijevoznik.</summary>
+    private async Task<string?> OperatorNameAsync(CancellationToken cancellationToken)
+    {
+        var settings = await settingsService.GetAsync(cancellationToken);
+        return settings.DisplayName ?? (await departureRepository.GetPrimaryAgencyAsync(cancellationToken))?.Name;
     }
 
     /// <summary>

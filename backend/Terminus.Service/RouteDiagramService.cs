@@ -39,6 +39,15 @@ public class RouteDiagramService(
         return new TimetablePdf(content, $"{texts.FilePrefix}-{FileCode(diagram.Route.ShortName ?? diagram.Route.Code)}.pdf");
     }
 
+    /// <summary>Shema linije kao dokument za spajanje s drugima; null ako linija nema varijantu sa stanicama.</summary>
+    internal async Task<IDocument?> ComposeRouteAsync(IRouteModel route, RouteDiagramPdfOptions options, CancellationToken cancellationToken)
+    {
+        var agency = await AgencyNameAsync(cancellationToken);
+        return await BuildAsync(route, agency, cancellationToken) is { } diagram
+            ? await ComposeAsync([diagram], options, [], agency, cancellationToken)
+            : null;
+    }
+
     public async Task<TimetablePdf> GetStopPdfAsync(Guid stopId, RouteDiagramPdfOptions options, CancellationToken cancellationToken = default)
     {
         var stop = await stopRepository.GetAsync(stopId, cancellationToken)
