@@ -9,7 +9,7 @@ import { RouterProvider } from 'react-router'
 import { queryClient } from '@/api/queryClient'
 import { router } from './router'
 import { useDensity } from '@/features/appearance/density'
-import { appTheme } from './theme'
+import { appTheme, cssVariablesResolver } from './theme'
 import { successDelay } from '@/lib/notify'
 
 export function App() {
@@ -17,7 +17,11 @@ export function App() {
   const theme = useMemo(() => appTheme(density), [density])
 
   return (
-    <MantineProvider theme={theme} defaultColorScheme="auto">
+    <MantineProvider
+      theme={theme}
+      defaultColorScheme="auto"
+      cssVariablesResolver={cssVariablesResolver}
+    >
       <DatesProvider settings={{ locale: 'hr', firstDayOfWeek: 1 }}>
         <QueryClientProvider client={queryClient}>
           <ModalsProvider>
