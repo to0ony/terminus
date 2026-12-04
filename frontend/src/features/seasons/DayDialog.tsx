@@ -1,5 +1,4 @@
 import { Alert, Button, Group, Modal, Radio, Stack, Text, TextInput } from '@mantine/core'
-import { notifications } from '@mantine/notifications'
 import { useQueryClient } from '@tanstack/react-query'
 import { useState } from 'react'
 import { errorMessage } from '@/api/errors'
@@ -7,6 +6,7 @@ import { formatDate } from '@/lib/format'
 import { showUndo } from '@/lib/undo'
 import { type Season, seasonKeys, useResetSeasonDay, useSetSeasonDay } from './queries'
 import { dayMap, dayState, weekdayOf, weekdays } from './seasonDays'
+import { showError } from '@/lib/notify'
 
 interface DayDialogProps {
   season: Season
@@ -81,13 +81,7 @@ function DayForm({ season, date, onClose }: { season: Season; date: string; onCl
             note: previous.note,
           })
         : resetDay.mutateAsync(date)
-      ).catch((error: unknown) =>
-        notifications.show({
-          color: 'red',
-          title: 'Poništavanje nije uspjelo',
-          message: errorMessage(error),
-        }),
-      )
+      ).catch((error: unknown) => showError('Poništavanje nije uspjelo', error))
     const label =
       choice === 'none'
         ? 'ne vozi'
@@ -97,11 +91,7 @@ function DayForm({ season, date, onClose }: { season: Season; date: string; onCl
       () => showUndo({ message: `${title(date)}: ${label}.`, onUndo: () => void undo() }),
       (error: unknown) => {
         queryClient.setQueryData(key, season)
-        notifications.show({
-          color: 'red',
-          title: 'Dan nije spremljen',
-          message: errorMessage(error),
-        })
+        showError('Dan nije spremljen', error)
       },
     )
   }

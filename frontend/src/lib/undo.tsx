@@ -1,6 +1,6 @@
 import { Button, Group, Text } from '@mantine/core'
 import { notifications } from '@mantine/notifications'
-import { errorMessage } from '@/api/errors'
+import { showError } from '@/lib/notify'
 
 /** Koliko dugo obavijest nudi poništavanje. */
 export const undoDelay = 6000
@@ -63,7 +63,7 @@ export function deferDelete({ message, apply, revert, commit, errorTitle }: Defe
     pending.delete(run)
     commit().catch((error: unknown) => {
       revert()
-      notifications.show({ color: 'red', title: errorTitle, message: errorMessage(error) })
+      showError(errorTitle, error)
     })
   }
   const timer = setTimeout(run, undoDelay)

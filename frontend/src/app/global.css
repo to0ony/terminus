@@ -1,0 +1,7 @@
+/*
+ * Znamenke iste širine: vremena i brojevi se u stupcima, tablicama i
+ * panelima poravnaju, a broj koji se mijenja (npr. pri povlačenju) ne skače.
+ */
+body {
+  font-variant-numeric: tabular-nums;
+}

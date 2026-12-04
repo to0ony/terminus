@@ -12,7 +12,6 @@ import {
 } from '@mantine/core'
 import { DatePickerInput } from '@mantine/dates'
 import { useDisclosure } from '@mantine/hooks'
-import { notifications } from '@mantine/notifications'
 import {
   IconCalendar,
   IconChartLine,
@@ -23,7 +22,6 @@ import {
   IconTrash,
 } from '@tabler/icons-react'
 import { Link, useParams, useSearchParams } from 'react-router'
-import { errorMessage } from '@/api/errors'
 import { PageBreadcrumbs } from '@/components/PageBreadcrumbs'
 import { DetailSkeleton, TableSkeleton } from '@/components/Skeletons'
 import { QueryError } from '@/components/QueryError'
@@ -49,6 +47,7 @@ import { RouteDialog } from './RouteDialog'
 import { routeTypeLabel } from './routeTypes'
 import { TimetableGrid } from './TimetableGrid'
 import { routeLabel } from './routeLabel'
+import { showError } from '@/lib/notify'
 
 /** Linija i njezin vozni red za odabrani dan i smjer (?date=YYYY-MM-DD&dir=0|1). */
 export function RouteDetailPage() {
@@ -95,23 +94,13 @@ export function RouteDetailPage() {
   const exportXlsx = () =>
     timetableXlsx.mutate(timetable.data?.date ?? date ?? undefined, {
       onSuccess: saveFile,
-      onError: (error) =>
-        notifications.show({
-          color: 'red',
-          title: 'Izvoz nije uspio',
-          message: errorMessage(error),
-        }),
+      onError: (error) => showError('Izvoz nije uspio', error),
     })
 
   const exportPdf = () =>
     timetablePdf.mutate(undefined, {
       onSuccess: saveFile,
-      onError: (error) =>
-        notifications.show({
-          color: 'red',
-          title: 'Izvoz nije uspio',
-          message: errorMessage(error),
-        }),
+      onError: (error) => showError('Izvoz nije uspio', error),
     })
 
   if (route.isPending) {

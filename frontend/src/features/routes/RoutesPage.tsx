@@ -12,7 +12,6 @@ import {
   IconX,
 } from '@tabler/icons-react'
 import { useMemo, useRef, useState } from 'react'
-import { errorMessage } from '@/api/errors'
 import { BulkBar } from '@/components/DataTable/BulkBar'
 import { ColumnsMenu } from '@/components/DataTable/ColumnsMenu'
 import { DataTable } from '@/components/DataTable/DataTable'
@@ -36,6 +35,7 @@ import { RouteDialog } from './RouteDialog'
 import { RoutesPdfDialog } from './RoutesPdfDialog'
 import { routeLabel } from './routeLabel'
 import { routeTypeOptions } from './routeTypes'
+import { showError } from '@/lib/notify'
 
 const yesNo = (yes: string, no: string) => [
   { value: 'true', label: yes },
@@ -116,12 +116,7 @@ export function RoutesPage() {
     setSelected(new Map())
   }
 
-  const failed = (error: Error) =>
-    notifications.show({
-      color: 'red',
-      title: 'Linije nisu promijenjene',
-      message: errorMessage(error),
-    })
+  const failed = (error: Error) => showError('Linije nisu promijenjene', error)
 
   const applyActive = (isActive: boolean) =>
     setActive.mutate(

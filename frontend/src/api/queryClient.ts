@@ -1,6 +1,6 @@
 import { MutationCache, QueryCache, QueryClient } from '@tanstack/react-query'
-import { notifications } from '@mantine/notifications'
-import { ApiError, errorMessage } from './errors'
+import { ApiError } from './errors'
+import { showError } from '@/lib/notify'
 
 declare module '@tanstack/react-query' {
   interface Register {
@@ -19,7 +19,8 @@ function notifyError(error: unknown, handlesErrors?: boolean) {
   if (handlesErrors || (error instanceof ApiError && error.status === 401)) {
     return
   }
-  notifications.show({ color: 'red', title: 'Greška', message: errorMessage(error) })
+  // Ista obavijest za sve neuspjele upite, da se ne nagomilaju kad poslužitelj ne radi.
+  showError('Greška', error, 'api-error')
 }
 
 export const queryClient = new QueryClient({

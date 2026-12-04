@@ -513,6 +513,7 @@ function VariantEditor({
           } catch (e) {
             notifications.show({
               color: 'red',
+              autoClose: false,
               title: 'Vožnje nisu presnimljene',
               message: `Varijanta je spremljena, ali vremena vožnji nisu: ${errorMessage(e)}`,
             })

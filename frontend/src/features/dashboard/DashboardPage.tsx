@@ -15,7 +15,6 @@ import {
   UnstyledButton,
 } from '@mantine/core'
 import { useDisclosure } from '@mantine/hooks'
-import { notifications } from '@mantine/notifications'
 import {
   IconAlertTriangle,
   IconBuildingCommunity,
@@ -32,7 +31,6 @@ import {
 import dayjs from 'dayjs'
 import type { ReactNode } from 'react'
 import { Link } from 'react-router'
-import { errorMessage } from '@/api/errors'
 import { QueryError } from '@/components/QueryError'
 import { useExportGtfs, useGtfsCheck } from '@/features/gtfs/queries'
 import { type RouteTableRow, useRouteTable } from '@/features/routes/queries'
@@ -43,6 +41,7 @@ import { saveFile } from '@/lib/download'
 import { formatDate, formatNumber } from '@/lib/format'
 import { type ServiceOverview, useServiceOverview } from './queries'
 import { expiryWarningDays, validity } from './validity'
+import { showError } from '@/lib/notify'
 
 /** Koliko problema GTFS-a se vidi na pregledu; ostali su na stranici GTFS. */
 const shownProblems = 5
@@ -196,12 +195,7 @@ function QuickActions() {
   const exportGtfs = () =>
     exportFeed.mutate(undefined, {
       onSuccess: saveFile,
-      onError: (error) =>
-        notifications.show({
-          color: 'red',
-          title: 'Izvoz nije uspio',
-          message: errorMessage(error),
-        }),
+      onError: (error) => showError('Izvoz nije uspio', error),
     })
 
   return (

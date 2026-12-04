@@ -10,6 +10,7 @@ import { queryClient } from '@/api/queryClient'
 import { router } from './router'
 import { useDensity } from '@/features/appearance/density'
 import { appTheme } from './theme'
+import { successDelay } from '@/lib/notify'
 
 export function App() {
   const [density] = useDensity()
@@ -20,7 +21,7 @@ export function App() {
       <DatesProvider settings={{ locale: 'hr', firstDayOfWeek: 1 }}>
         <QueryClientProvider client={queryClient}>
           <ModalsProvider>
-            <Notifications position="top-right" />
+            <Notifications position="top-right" autoClose={successDelay} />
             <RouterProvider router={router} />
           </ModalsProvider>
           <ReactQueryDevtools buttonPosition="bottom-left" />

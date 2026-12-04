@@ -148,6 +148,7 @@ export function OsmSuggestions({ map, onClose }: { map: Map; onClose: () => void
     } catch (error) {
       notifications.show({
         color: 'red',
+        autoClose: false,
         title: 'Stajališta iz OSM-a nisu učitana',
         message:
           error instanceof Error && error.message.startsWith('Overpass')

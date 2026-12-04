@@ -15,7 +15,6 @@ import {
 import { DatePickerInput } from '@mantine/dates'
 import { useDisclosure } from '@mantine/hooks'
 import { modals } from '@mantine/modals'
-import { notifications } from '@mantine/notifications'
 import {
   IconCalendar,
   IconDeviceTv,
@@ -24,7 +23,6 @@ import {
   IconTrash,
 } from '@tabler/icons-react'
 import { Link, useNavigate, useParams, useSearchParams } from 'react-router'
-import { errorMessage } from '@/api/errors'
 import { PageBreadcrumbs } from '@/components/PageBreadcrumbs'
 import { DetailSkeleton, TableSkeleton } from '@/components/Skeletons'
 import { QueryError } from '@/components/QueryError'
@@ -37,6 +35,7 @@ import { StationPlatforms } from './StationPlatforms'
 import { StopDialog } from './StopDialog'
 import { StopLocation } from './StopLocation'
 import { StopPdfDialog } from './StopPdfDialog'
+import { showError } from '@/lib/notify'
 
 /** Stanica: podaci, linije koje na njoj staju i polasci za dan (?date=, ?route=). */
 export function StopDetailPage() {
@@ -68,12 +67,7 @@ export function StopDetailPage() {
       onConfirm: () =>
         remove.mutate(target.id, {
           onSuccess: () => void navigate('/stops'),
-          onError: (error) =>
-            notifications.show({
-              color: 'red',
-              title: 'Stanica nije obrisana',
-              message: errorMessage(error),
-            }),
+          onError: (error) => showError('Stanica nije obrisana', error),
         }),
     })
 

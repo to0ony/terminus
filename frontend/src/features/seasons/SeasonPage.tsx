@@ -13,11 +13,9 @@ import {
 } from '@mantine/core'
 import { useDisclosure } from '@mantine/hooks'
 import { modals } from '@mantine/modals'
-import { notifications } from '@mantine/notifications'
 import { IconCopy, IconPencil, IconPrinter, IconTrash } from '@tabler/icons-react'
 import { useState } from 'react'
 import { Link, useNavigate, useParams } from 'react-router'
-import { errorMessage } from '@/api/errors'
 import { PageBreadcrumbs } from '@/components/PageBreadcrumbs'
 import { DetailSkeleton } from '@/components/Skeletons'
 import { QueryError } from '@/components/QueryError'
@@ -30,6 +28,7 @@ import { type Season, useDeleteSeason, useSeason } from './queries'
 import { SeasonLegend, SeasonMonths } from './SeasonMonths'
 import { SeasonPeriods } from './SeasonPeriods'
 import { dayModeLabel, dayTypeColor, weekdayLabel, weekdayOf, weekdays } from './seasonDays'
+import { showError } from '@/lib/notify'
 
 const regionNames = new Intl.DisplayNames(['hr'], { type: 'region' })
 
@@ -78,12 +77,7 @@ export function SeasonPage() {
           { id: data.id, withTrips: tripCount > 0 },
           {
             onSuccess: () => void navigate('/calendars'),
-            onError: (error) =>
-              notifications.show({
-                color: 'red',
-                title: 'Brisanje nije uspjelo',
-                message: errorMessage(error),
-              }),
+            onError: (error) => showError('Brisanje nije uspjelo', error),
           },
         ),
     })

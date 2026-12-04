@@ -3,9 +3,9 @@ import { notifications } from '@mantine/notifications'
 import { IconArrowsMove } from '@tabler/icons-react'
 import { useState } from 'react'
 import { useNavigate } from 'react-router'
-import { errorMessage } from '@/api/errors'
 import { type Stop, type StopRequest, useSaveStop, useStopsExtent } from './queries'
 import { StopsMap } from './StopsMap'
+import { showError } from '@/lib/notify'
 
 /**
  * Stanica na karti; „Premjesti” postavlja nove koordinate klikom na kartu.
@@ -62,12 +62,7 @@ export function StopLocation({ stop }: { stop: Stop }) {
           cancel()
           notifications.show({ color: 'green', message: 'Položaj stanice je spremljen.' })
         },
-        onError: (error) =>
-          notifications.show({
-            color: 'red',
-            title: 'Položaj nije spremljen',
-            message: errorMessage(error),
-          }),
+        onError: (error) => showError('Položaj nije spremljen', error),
       },
     )
   }
