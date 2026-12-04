@@ -17,7 +17,8 @@ interface SeasonMonthsProps {
 
 /**
  * Svi mjeseci sezone. Dan je obojan bojom tipa dana koji tada vozi; praznik
- * ima zvjezdicu, ručna iznimka točkicu, a dan bez vožnje je prekrižen.
+ * ima zvjezdicu, ručna iznimka točkicu, a dan bez vožnje je prekrižen. Lijevo
+ * od svakog tjedna je njegov broj.
  */
 export function SeasonMonths({ season, onDayClick }: SeasonMonthsProps) {
   const days = dayMap(season)
@@ -61,6 +62,7 @@ export function SeasonMonths({ season, onDayClick }: SeasonMonthsProps) {
             hideOutsideDates
             weekendDays={[]}
             highlightToday
+            withWeekNumbers
             fullWidth
             size="sm"
             getDayProps={(date) => {
