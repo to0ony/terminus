@@ -25,7 +25,7 @@ const report = (overrides: Partial<Report> = {}): Report => ({
   imported: false,
   canImport: true,
   counts,
-  existing: { agencies: 0, stops: 0, routes: 0, trips: 0, seasons: 0 },
+  existing: { agencies: 0, stops: 0, routes: 0, trips: 0, seasons: 0, alerts: 0 },
   expired: { calendars: 5, trips: 47892, stopTimes: 824980 },
   season: null,
   activeSeason: null,

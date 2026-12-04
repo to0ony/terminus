@@ -16,6 +16,7 @@ import {
 } from './board'
 import classes from './BoardPage.module.css'
 import { type BoardDeparture, refreshMs, useBoard, usePublicSettings } from './queries'
+import { BoardAlerts } from './BoardAlerts'
 
 const defaultPrimary = '1565C0'
 const defaultPrimaryText = 'FFFFFF'
@@ -88,6 +89,8 @@ export function BoardPage() {
         </div>
         {offset !== null && <div className={classes.clock}>{clockText(serverNow, offset)}</div>}
       </header>
+
+      <BoardAlerts stopCode={stopCode} />
 
       {board.isPending ? (
         <div className={classes.message}>Učitavanje polazaka…</div>

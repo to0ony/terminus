@@ -105,6 +105,26 @@ export const router = createBrowserRouter([
                     }),
                   },
                   {
+                    path: 'alerts',
+                    lazy: async () => ({
+                      Component: (await import('@/features/alerts/AlertsPage')).AlertsPage,
+                    }),
+                  },
+                  {
+                    path: 'alerts/new',
+                    lazy: async () => ({
+                      Component: (await import('@/features/alerts/AlertEditorPage'))
+                        .AlertEditorPage,
+                    }),
+                  },
+                  {
+                    path: 'alerts/:alertId',
+                    lazy: async () => ({
+                      Component: (await import('@/features/alerts/AlertEditorPage'))
+                        .AlertEditorPage,
+                    }),
+                  },
+                  {
                     path: 'calendars',
                     lazy: async () => ({
                       Component: (await import('@/features/calendars/CalendarsPage')).CalendarsPage,

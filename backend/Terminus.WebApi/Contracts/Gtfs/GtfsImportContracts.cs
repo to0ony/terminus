@@ -103,7 +103,7 @@ public static class GtfsImportMappings
             report.Counts.FeedInfo,
             report.Counts.TripsFromFrequencies,
             report.Counts.InterpolatedStopTimes),
-        new SetupCountsResponse(report.Existing.Agencies, report.Existing.Stops, report.Existing.Routes, report.Existing.Trips, report.Existing.Seasons),
+        new SetupCountsResponse(report.Existing.Agencies, report.Existing.Stops, report.Existing.Routes, report.Existing.Trips, report.Existing.Seasons, report.Existing.Alerts),
         new GtfsImportExpiredResponse(report.Expired.Calendars, report.Expired.Trips, report.Expired.StopTimes),
         report.Season?.ToResponse(),
         report.ActiveSeason?.ToResponse(),

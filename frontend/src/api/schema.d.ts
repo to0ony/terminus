@@ -959,6 +959,123 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/public/gtfs-rt/alerts": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: {
+            parameters: {
+                query?: {
+                    format?: string;
+                };
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/x-protobuf": components["schemas"]["FileContentResult"];
+                        "application/json": components["schemas"]["FileContentResult"];
+                    };
+                };
+                /** @description Not Found */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "text/plain": components["schemas"]["ProblemDetails"];
+                        "application/json": components["schemas"]["ProblemDetails"];
+                        "text/json": components["schemas"]["ProblemDetails"];
+                    };
+                };
+                /** @description Too Many Requests */
+                429: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "text/plain": components["schemas"]["ProblemDetails"];
+                        "application/json": components["schemas"]["ProblemDetails"];
+                        "text/json": components["schemas"]["ProblemDetails"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/public/alerts": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: {
+            parameters: {
+                query?: {
+                    stop?: string;
+                    route?: string;
+                    lang?: string;
+                };
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["PublicAlertResponse"][];
+                    };
+                };
+                /** @description Not Found */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ProblemDetails"];
+                    };
+                };
+                /** @description Too Many Requests */
+                429: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ProblemDetails"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/public/departures/{stopCode}": {
         parameters: {
             query?: never;
@@ -3385,6 +3502,449 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/alerts": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: {
+            parameters: {
+                query?: {
+                    Search?: string;
+                    State?: components["schemas"]["AlertState"];
+                    RouteId?: string;
+                    StopId?: string;
+                    Page?: number;
+                    PageSize?: number;
+                };
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["PagedResultOfServiceAlertResponse"];
+                    };
+                };
+                /** @description Bad Request */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ValidationProblemDetails"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": components["schemas"]["ServiceAlertRequest"];
+                    "text/json": components["schemas"]["ServiceAlertRequest"];
+                    "application/*+json": components["schemas"]["ServiceAlertRequest"];
+                };
+            };
+            responses: {
+                /** @description Created */
+                201: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ServiceAlertResponse"];
+                    };
+                };
+                /** @description Bad Request */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ValidationProblemDetails"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/alerts/counts": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ServiceAlertCountsResponse"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/alerts/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ServiceAlertResponse"];
+                    };
+                };
+                /** @description Not Found */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ProblemDetails"];
+                    };
+                };
+            };
+        };
+        put: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": components["schemas"]["ServiceAlertRequest"];
+                    "text/json": components["schemas"]["ServiceAlertRequest"];
+                    "application/*+json": components["schemas"]["ServiceAlertRequest"];
+                };
+            };
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ServiceAlertResponse"];
+                    };
+                };
+                /** @description Bad Request */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ValidationProblemDetails"];
+                    };
+                };
+                /** @description Not Found */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ProblemDetails"];
+                    };
+                };
+            };
+        };
+        post?: never;
+        delete: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description No Content */
+                204: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": unknown;
+                    };
+                };
+                /** @description Not Found */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ProblemDetails"];
+                    };
+                };
+            };
+        };
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/alerts/{id}/publish": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ServiceAlertResponse"];
+                    };
+                };
+                /** @description Bad Request */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ValidationProblemDetails"];
+                    };
+                };
+                /** @description Not Found */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ProblemDetails"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/alerts/{id}/unpublish": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ServiceAlertResponse"];
+                    };
+                };
+                /** @description Not Found */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ProblemDetails"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/alerts/{id}/end": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ServiceAlertResponse"];
+                    };
+                };
+                /** @description Not Found */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ProblemDetails"];
+                    };
+                };
+                /** @description Unprocessable Entity */
+                422: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ProblemDetails"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/alerts/{id}/duplicate": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Created */
+                201: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ServiceAlertResponse"];
+                    };
+                };
+                /** @description Not Found */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ProblemDetails"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/calendars/overview": {
         parameters: {
             query?: never;
@@ -5371,6 +5931,39 @@ export interface components {
             /** Format: date-time */
             updatedAt: string;
         };
+        AlertAgencyResponse: {
+            /** Format: uuid */
+            id: string;
+            code: string;
+            name: string;
+        };
+        /** @enum {unknown} */
+        AlertCause: "UnknownCause" | "OtherCause" | "TechnicalProblem" | "Strike" | "Demonstration" | "Accident" | "Holiday" | "Weather" | "Maintenance" | "Construction" | "PoliceActivity" | "MedicalEmergency" | "SpecialEvent";
+        /** @enum {unknown} */
+        AlertEffect: "NoService" | "ReducedService" | "SignificantDelays" | "Detour" | "AdditionalService" | "ModifiedService" | "OtherEffect" | "UnknownEffect" | "StopMoved" | "NoEffect" | "AccessibilityIssue";
+        AlertRouteResponse: {
+            /** Format: uuid */
+            id: string;
+            code: string;
+            shortName: null | string;
+            longName: null | string;
+            color: null | string;
+            textColor: null | string;
+            routeType: components["schemas"]["RouteType"];
+        };
+        /** @enum {unknown} */
+        AlertSeverity: "UnknownSeverity" | "Info" | "Warning" | "Severe";
+        /** @enum {unknown} */
+        AlertState: "Draft" | "Active" | "Upcoming" | "Ended";
+        /** @enum {unknown} */
+        AlertStatus: "Draft" | "Published";
+        AlertStopResponse: {
+            /** Format: uuid */
+            id: string;
+            code: string;
+            name: string;
+            platformCode: null | string;
+        };
         BikesAllowed: number;
         BulkActiveRequest: {
             ids: null | string[];
@@ -5774,6 +6367,17 @@ export interface components {
             /** Format: int32 */
             totalPages?: number;
         };
+        PagedResultOfServiceAlertResponse: {
+            items: components["schemas"]["ServiceAlertResponse"][];
+            /** Format: int32 */
+            page: number;
+            /** Format: int32 */
+            pageSize: number;
+            /** Format: int32 */
+            totalCount: number;
+            /** Format: int32 */
+            totalPages?: number;
+        };
         PagedResultOfServiceCalendarResponse: {
             items: components["schemas"]["ServiceCalendarResponse"][];
             /** Format: int32 */
@@ -5840,6 +6444,22 @@ export interface components {
             detail?: null | string;
             instance?: null | string;
         };
+        PublicAlertResponse: {
+            /** Format: uuid */
+            id: string;
+            cause: components["schemas"]["AlertCause"];
+            effect: components["schemas"]["AlertEffect"];
+            severity: components["schemas"]["AlertSeverity"];
+            language: string;
+            header: string;
+            description: null | string;
+            url: null | string;
+            /** Format: date-time */
+            start: string;
+            /** Format: date-time */
+            end: null | string;
+            routes: components["schemas"]["AlertRouteResponse"][];
+        };
         PublicSettingsResponse: {
             displayName: null | string;
             primaryColor: null | string;
@@ -5847,6 +6467,7 @@ export interface components {
             logoUrl: null | string;
             gtfsUrl: null | string;
             mapEnabled: boolean;
+            alertsFeedUrl: null | string;
         };
         ReplaceStopTimesRequest: {
             stopTimes: null | components["schemas"]["StopTimeRequest"][];
@@ -6141,6 +6762,90 @@ export interface components {
             /** Format: date-time */
             updatedAt: string;
         };
+        ServiceAlertCountsResponse: {
+            /** Format: int32 */
+            draft: number;
+            /** Format: int32 */
+            active: number;
+            /** Format: int32 */
+            upcoming: number;
+            /** Format: int32 */
+            ended: number;
+        };
+        ServiceAlertEntityRequest: {
+            /** Format: uuid */
+            agencyId?: null | string;
+            /** Format: uuid */
+            routeId?: null | string;
+            routeType?: null | components["schemas"]["RouteType"];
+            directionId?: null | components["schemas"]["TripDirection"];
+            /** Format: uuid */
+            stopId?: null | string;
+        };
+        ServiceAlertEntityResponse: {
+            /** Format: uuid */
+            agencyId: null | string;
+            /** Format: uuid */
+            routeId: null | string;
+            routeType: null | components["schemas"]["RouteType"];
+            directionId: null | components["schemas"]["TripDirection"];
+            /** Format: uuid */
+            stopId: null | string;
+            agency: null | components["schemas"]["AlertAgencyResponse"];
+            route: null | components["schemas"]["AlertRouteResponse"];
+            stop: null | components["schemas"]["AlertStopResponse"];
+        };
+        ServiceAlertPeriodRequest: {
+            /** Format: date-time */
+            start: null | string;
+            /** Format: date-time */
+            end?: null | string;
+        };
+        ServiceAlertPeriodResponse: {
+            /** Format: date-time */
+            start: string;
+            /** Format: date-time */
+            end: null | string;
+        };
+        ServiceAlertRequest: {
+            cause?: components["schemas"]["AlertCause"];
+            effect?: components["schemas"]["AlertEffect"];
+            severity?: components["schemas"]["AlertSeverity"];
+            texts: components["schemas"]["ServiceAlertTextRequest"][];
+            periods?: components["schemas"]["ServiceAlertPeriodRequest"][];
+            entities?: components["schemas"]["ServiceAlertEntityRequest"][];
+        };
+        ServiceAlertResponse: {
+            /** Format: uuid */
+            id: string;
+            status: components["schemas"]["AlertStatus"];
+            state: components["schemas"]["AlertState"];
+            cause: components["schemas"]["AlertCause"];
+            effect: components["schemas"]["AlertEffect"];
+            severity: components["schemas"]["AlertSeverity"];
+            texts: components["schemas"]["ServiceAlertTextResponse"][];
+            periods: components["schemas"]["ServiceAlertPeriodResponse"][];
+            entities: components["schemas"]["ServiceAlertEntityResponse"][];
+            /** Format: date-time */
+            publishedAt: null | string;
+            publishedBy: null | string;
+            /** Format: date-time */
+            createdAt: string;
+            /** Format: date-time */
+            updatedAt: string;
+        };
+        ServiceAlertTextRequest: {
+            language: null | string;
+            header: null | string;
+            description?: null | string;
+            url?: null | string;
+        };
+        ServiceAlertTextResponse: {
+            language: string;
+            header: string;
+            description: null | string;
+            url: null | string;
+        };
         ServiceCalendarRequest: {
             code: null | string;
             name: null | string;
@@ -6220,6 +6925,8 @@ export interface components {
             trips: number;
             /** Format: int32 */
             seasons: number;
+            /** Format: int32 */
+            alerts: number;
         };
         SetupStatusResponse: {
             completed: boolean;

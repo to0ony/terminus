@@ -52,6 +52,7 @@ const swatches = ['#1565C0', '#2E7D32', '#C62828', '#6A1B9A', '#EF6C00', '#00838
 const defaultPrimary = '1565C0'
 const defaultText = 'FFFFFF'
 const publicGtfsPath = '/api/public/gtfs'
+const publicAlertsPath = '/api/public/gtfs-rt/alerts'
 const publicMapPath = '/karta'
 
 /** Naziv i boje javnih stranica, javna adresa i objava GTFS-a; sprema se jednim PUT-om. */
@@ -114,6 +115,7 @@ export function InstanceSettingsForm({ settings }: { settings: Settings }) {
   const shownName = values.displayName?.trim() || fallbackName || 'Terminus'
   const baseUrl = (values.publicUrl?.trim() || window.location.origin).replace(/\/+$/, '')
   const gtfsUrl = `${baseUrl}${publicGtfsPath}`
+  const alertsUrl = `${baseUrl}${publicAlertsPath}`
   const mapUrl = `${baseUrl}${publicMapPath}`
 
   return (
@@ -255,20 +257,31 @@ export function InstanceSettingsForm({ settings }: { settings: Settings }) {
               />
             )}
           />
-          {values.publicGtfsEnabled && (
-            <Group gap="xs" wrap="nowrap">
-              <Code style={{ overflowWrap: 'anywhere' }}>{gtfsUrl}</Code>
-              <CopyButton value={gtfsUrl}>
-                {({ copied, copy }) => (
-                  <Tooltip label={copied ? 'Kopirano' : 'Kopiraj'}>
-                    <ActionIcon variant="subtle" onClick={copy} aria-label="Kopiraj adresu feeda">
-                      {copied ? <IconCheck size={16} /> : <IconCopy size={16} />}
-                    </ActionIcon>
-                  </Tooltip>
-                )}
-              </CopyButton>
-            </Group>
-          )}
+          {values.publicGtfsEnabled &&
+            [
+              { label: 'GTFS', url: gtfsUrl },
+              { label: 'GTFS-RT obavijesti', url: alertsUrl },
+            ].map(({ label, url }) => (
+              <Group key={url} gap="xs" wrap="nowrap">
+                <Text size="xs" c="dimmed" w={120} style={{ flexShrink: 0 }}>
+                  {label}
+                </Text>
+                <Code style={{ overflowWrap: 'anywhere' }}>{url}</Code>
+                <CopyButton value={url}>
+                  {({ copied, copy }) => (
+                    <Tooltip label={copied ? 'Kopirano' : 'Kopiraj'}>
+                      <ActionIcon
+                        variant="subtle"
+                        onClick={copy}
+                        aria-label={`Kopiraj adresu: ${label}`}
+                      >
+                        {copied ? <IconCheck size={16} /> : <IconCopy size={16} />}
+                      </ActionIcon>
+                    </Tooltip>
+                  )}
+                </CopyButton>
+              </Group>
+            ))}
 
           <Controller
             control={control}

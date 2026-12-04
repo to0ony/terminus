@@ -207,3 +207,51 @@
 .stale {
   color: var(--board-warning);
 }
+
+/* Obavijesti za putnike iznad polazaka; boja ruba je ozbiljnost. */
+.alerts {
+  display: flex;
+  flex-direction: column;
+  gap: 0.4em;
+  margin: 0;
+  padding: 0.6em 1em 0;
+  list-style: none;
+}
+
+.alert {
+  display: flex;
+  flex-direction: column;
+  gap: 0.15em;
+  padding: 0.5em 0.75em;
+  border: 1px solid var(--board-line);
+  border-left: 0.3em solid var(--alert-color);
+  border-radius: 0.3em;
+  background: var(--board-row);
+}
+
+.alertHeader {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.4em;
+  font-weight: 700;
+  overflow-wrap: anywhere;
+}
+
+.alertRoute {
+  padding: 0 0.3em;
+  border-radius: 0.2em;
+  font-size: 0.8em;
+  font-variant-numeric: tabular-nums;
+}
+
+.alertText {
+  display: -webkit-box;
+  margin: 0;
+  overflow: hidden;
+  color: var(--board-dimmed);
+  font-size: 0.75em;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
+}

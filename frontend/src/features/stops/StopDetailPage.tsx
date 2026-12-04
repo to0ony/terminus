@@ -37,6 +37,7 @@ import { StopLocation } from './StopLocation'
 import { StopPdfDialog } from './StopPdfDialog'
 import { showError } from '@/lib/notify'
 import { StatusBadge } from '@/components/StatusBadge'
+import { AlertsPanel } from '@/features/alerts/AlertsPanel'
 
 /** Stanica: podaci, linije koje na njoj staju i polasci za dan (?date=, ?route=). */
 export function StopDetailPage() {
@@ -211,6 +212,8 @@ export function StopDetailPage() {
           <StopLocation stop={stop.data} />
         </Grid.Col>
       </Grid>
+
+      <AlertsPanel stopId={stop.data.id} />
 
       <Stack gap="sm">
         <Group justify="space-between" align="flex-end">

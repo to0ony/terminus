@@ -30,6 +30,7 @@ export function ReplaceConfirmDialog({
     { label: 'Linije', value: existing.routes },
     { label: 'Stanice', value: existing.stops },
     { label: 'Prijevoznici', value: existing.agencies },
+    { label: 'Obavijesti za putnike', value: existing.alerts },
   ].filter((row) => row.value > 0)
 
   return (

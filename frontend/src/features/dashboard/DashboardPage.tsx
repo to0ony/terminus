@@ -44,6 +44,7 @@ import { expiryWarningDays, validity } from './validity'
 import { showError } from '@/lib/notify'
 import { useSeasons } from '@/features/seasons/queries'
 import { seasonWarnings } from '@/features/seasons/seasonWarnings'
+import { ActiveAlerts } from '@/features/alerts/ActiveAlerts'
 
 /** Koliko problema GTFS-a se vidi na pregledu; ostali su na stranici GTFS. */
 const shownProblems = 5
@@ -57,6 +58,7 @@ export function DashboardPage() {
     <Stack gap="lg">
       <Title order={2}>Pregled</Title>
       <Health />
+      <ActiveAlerts />
       <QuickActions />
       <Summary />
     </Stack>

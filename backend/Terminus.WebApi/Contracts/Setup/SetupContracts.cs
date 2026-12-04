@@ -8,7 +8,8 @@ namespace Terminus.WebApi.Contracts.Setup;
 /// <param name="Completed">true kad je čarobnjak prvog pokretanja završen.</param>
 public record SetupStatusResponse(bool Completed, DateTime? CompletedAt, SetupCountsResponse Counts);
 
-public record SetupCountsResponse(int Agencies, int Stops, int Routes, int Trips, int Seasons);
+/// <param name="Alerts">Obavijesti za putnike; uvoz GTFS-a ih briše s voznim redom.</param>
+public record SetupCountsResponse(int Agencies, int Stops, int Routes, int Trips, int Seasons, int Alerts);
 
 /// <summary>Prvi prijevoznik pri početku od nule.</summary>
 public class StartBlankRequest
@@ -38,7 +39,7 @@ public static class SetupMappings
     public static SetupStatusResponse ToResponse(this SetupStatus status) => new(
         status.Completed,
         status.CompletedAt,
-        new SetupCountsResponse(status.Counts.Agencies, status.Counts.Stops, status.Counts.Routes, status.Counts.Trips, status.Counts.Seasons));
+        new SetupCountsResponse(status.Counts.Agencies, status.Counts.Stops, status.Counts.Routes, status.Counts.Trips, status.Counts.Seasons, status.Counts.Alerts));
 
     // Name i Url su [Required]; prazan kod, zonu i jezik popunjava servis.
     public static IAgencyModel ToModel(this StartBlankRequest request) => new AgencyModel
