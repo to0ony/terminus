@@ -18,6 +18,7 @@ public class RoutePrintServiceTests
     private readonly FakeRouteRepository _routes = new();
     private readonly FakeDepartureRepository _departures = new();
     private readonly FakeRouteVariantRepository _variants = new();
+    private readonly FakeSettingsRepository _settings = new();
     private readonly List<IStopModel> _stops = [];
 
     private readonly ServiceCalendarModel _workdays = new()
@@ -51,7 +52,7 @@ public class RoutePrintServiceTests
         {
             var stops = new FakeStopRepository(_stops);
             var timetable = new TimetableService(_timetable, _routes, stops, _departures);
-            var settings = new SettingsService(new FakeSettingsRepository(), new FakeAgencyRepository(), new FixedTimeProvider(Now));
+            var settings = new SettingsService(_settings,new FakeAgencyRepository(), new FixedTimeProvider(Now));
             return new RoutePrintService(
                 _routes,
                 new RouteTimetablePdfService(_routes, _departures, timetable, settings),
@@ -86,6 +87,22 @@ public class RoutePrintServiceTests
 
         Assert.Empty(pdf.Skipped);
         Assert.Equal("linije-2.pdf", pdf.FileName);
+    }
+
+    [Fact]
+    public async Task GetPdfAsync_WithLogo_PrintsIt()
+    {
+        var route = AddRoute("1");
+        AddTrip(route);
+        _settings.Settings = new SettingsModel();
+        _settings.Logo = new InstanceLogo(
+            """<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 40"><rect width="120" height="40" fill="#1565C0"/></svg>"""u8.ToArray(),
+            "image/svg+xml",
+            new DateTime(2026, 12, 1, 0, 0, 0, DateTimeKind.Utc));
+
+        var pdf = await Service.GetPdfAsync([route.Id], new RoutePrintOptions(true, false, DiagramOptions), Now, Ct);
+
+        Assert.Equal("%PDF"u8.ToArray(), pdf.Content[..4]);
     }
 
     [Fact]

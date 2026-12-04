@@ -20,7 +20,8 @@ public class RouteTimetablePdfService(
     public async Task<TimetablePdf> GetPdfAsync(Guid routeId, DateTimeOffset now, CancellationToken cancellationToken = default)
     {
         var sheet = await GetSheetAsync(routeId, now, cancellationToken);
-        var content = RouteTimetableDocument.Generate(sheet, await OperatorNameAsync(cancellationToken));
+        var (operatorName, logo) = await LookAsync(cancellationToken);
+        var content = RouteTimetableDocument.Generate(sheet, operatorName, logo);
         var code = Regex.Replace(sheet.Route.ShortName ?? sheet.Route.Code, "[^A-Za-z0-9_-]", "_");
         return new TimetablePdf(content, $"vozni-red-linija-{code}.pdf");
     }
@@ -40,14 +41,26 @@ public class RouteTimetablePdfService(
         {
             return null;
         }
-        return RouteTimetableDocument.Compose(sheet, await OperatorNameAsync(cancellationToken));
+        var (operatorName, logo) = await LookAsync(cancellationToken);
+        return RouteTimetableDocument.Compose(sheet, operatorName, logo);
     }
 
-    /// <summary>Naziv iz postavki, a bez njega prvi uneseni prijevoznik.</summary>
-    private async Task<string?> OperatorNameAsync(CancellationToken cancellationToken)
+    /// <summary>
+    /// Naziv iz postavki (bez njega prvi uneseni prijevoznik) i logo iz postavki
+    /// i je li SVG; null bez loga.
+    /// </summary>
+    private async Task<(string? OperatorName, (byte[] Content, bool IsSvg)? Logo)> LookAsync(CancellationToken cancellationToken)
     {
         var settings = await settingsService.GetAsync(cancellationToken);
-        return settings.DisplayName ?? (await departureRepository.GetPrimaryAgencyAsync(cancellationToken))?.Name;
+        var operatorName = settings.DisplayName ?? (await departureRepository.GetPrimaryAgencyAsync(cancellationToken))?.Name;
+
+        (byte[], bool)? logo = null;
+        if (settings.LogoUpdatedAt is not null)
+        {
+            var image = await settingsService.GetLogoAsync(cancellationToken);
+            logo = (image.Content, image.ContentType == "image/svg+xml");
+        }
+        return (operatorName, logo);
     }
 
     /// <summary>

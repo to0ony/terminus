@@ -22,6 +22,10 @@ internal static class RouteTimetableDocument
     private const float Accent = 4;
     private const float TableFont = 7.2f;
 
+    /// <summary>Mjesto za logo u zaglavlju; logo se smanji da stane.</summary>
+    private const float LogoWidth = 130;
+    private const float LogoHeight = 32;
+
     /// <summary>Udio stupca stanica u širini tablice: široka i uska (smjerovi jedan do drugog).</summary>
     private const float StopShare = 0.25f;
     private const float NarrowStopShare = 0.46f;
@@ -33,10 +37,11 @@ internal static class RouteTimetableDocument
     }
 
     /// <param name="operatorName">Prijevoznik u napomeni na kraju; null bez napomene.</param>
-    public static byte[] Generate(RouteTimetableSheet sheet, string? operatorName) =>
-        Compose(sheet, operatorName).GeneratePdf();
+    /// <param name="logo">Logo iz postavki i je li SVG; u zaglavlju stoji umjesto broja linije. Null bez loga.</param>
+    public static byte[] Generate(RouteTimetableSheet sheet, string? operatorName, (byte[] Content, bool IsSvg)? logo = null) =>
+        Compose(sheet, operatorName, logo).GeneratePdf();
 
-    public static IDocument Compose(RouteTimetableSheet sheet, string? operatorName)
+    public static IDocument Compose(RouteTimetableSheet sheet, string? operatorName, (byte[] Content, bool IsSvg)? logo = null)
     {
         var route = sheet.Route;
         var line = $"#{route.Color ?? DefaultLine}";
@@ -54,7 +59,7 @@ internal static class RouteTimetableDocument
 
             page.Content().Column(content =>
             {
-                content.Item().Element(c => Header(c, sheet, number, line, lineText));
+                content.Item().Element(c => Header(c, sheet, number, line, lineText, logo));
 
                 for (var i = 0; i < sheet.Days.Count; i++)
                 {
@@ -94,8 +99,17 @@ internal static class RouteTimetableDocument
         }));
     }
 
-    /// <summary>Naslov dokumenta: sivi pojas s crtom u boji linije lijevo i brojem linije desno.</summary>
-    private static void Header(IContainer container, RouteTimetableSheet sheet, string number, string line, string lineText)
+    /// <summary>
+    /// Naslov dokumenta: sivi pojas s crtom u boji linije lijevo, a desno logo
+    /// prijevoznika ili, bez njega, broj linije u boji linije.
+    /// </summary>
+    private static void Header(
+        IContainer container,
+        RouteTimetableSheet sheet,
+        string number,
+        string line,
+        string lineText,
+        (byte[] Content, bool IsSvg)? logo)
     {
         container.BorderLeft(Accent).BorderColor(line).Background(Band).Row(row =>
         {
@@ -107,8 +121,23 @@ internal static class RouteTimetableDocument
                     column.Item().Text(longName).FontSize(10.5f);
                 }
             });
-            row.AutoItem().MinWidth(46).Background(line).PaddingHorizontal(8).AlignCenter().AlignMiddle()
-                .Text(number).FontSize(18).Bold().FontColor(lineText);
+            if (logo is { } image)
+            {
+                var box = row.ConstantItem(LogoWidth).PaddingVertical(6).PaddingRight(8).AlignMiddle().AlignRight().Height(LogoHeight);
+                if (image.IsSvg)
+                {
+                    box.Svg(SvgImage.FromText(System.Text.Encoding.UTF8.GetString(image.Content))).FitArea();
+                }
+                else
+                {
+                    box.Image(image.Content).FitArea();
+                }
+            }
+            else
+            {
+                row.AutoItem().MinWidth(46).Background(line).PaddingHorizontal(8).AlignCenter().AlignMiddle()
+                    .Text(number).FontSize(18).Bold().FontColor(lineText);
+            }
         });
     }
 
