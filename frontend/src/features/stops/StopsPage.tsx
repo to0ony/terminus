@@ -60,6 +60,8 @@ import { StopPdfDialog } from './StopPdfDialog'
 import { type NewStop, StopDialog } from './StopDialog'
 import { StopsMap } from './StopsMap'
 import { EmptyState } from '@/components/EmptyState'
+import { showError } from '@/lib/notify'
+import { showUndo } from '@/lib/undo'
 
 type View = 'table' | 'split' | 'map'
 
@@ -176,14 +178,29 @@ export function StopsPage() {
       { ids: [...selected.keys()], isActive },
       {
         onSuccess: ({ changed }) => {
-          notifications.show({
-            color: 'green',
-            message:
-              changed === 0
-                ? `Odabrane stanice su već ${isActive ? 'aktivne' : 'neaktivne'}.`
-                : `${isActive ? 'Aktivirano' : 'Deaktivirano'}: ${changed} ${stopsNoun(changed)}.`,
-          })
+          const before = [...selected.values()]
           setSelected(new Map())
+          if (changed === 0) {
+            notifications.show({
+              message: `Odabrane stanice su već ${isActive ? 'aktivne' : 'neaktivne'}.`,
+            })
+            return
+          }
+          // Odmah izvršeno; „Poništi” vraća samo stanice koje su se promijenile.
+          const ids = before.filter((s) => s.isActive !== isActive).map((s) => s.id)
+          showUndo({
+            message: isActive
+              ? `Aktivirano: ${changed} ${stopsNoun(changed)}.`
+              : `Deaktivirano: ${changed} ${stopsNoun(changed)}. Vožnje ih preskaču, ostala vremena ostaju.`,
+            onUndo: () =>
+              setActive.mutate(
+                { ids, isActive: !isActive },
+                {
+                  onSuccess: () => notifications.show({ message: 'Vraćeno kako je bilo.' }),
+                  onError: (error) => showError('Poništavanje nije uspjelo', error),
+                },
+              ),
+          })
         },
         onError: (error) => {
           // Pravila deaktivacije navode svaku stanicu koja ne smije.
@@ -208,20 +225,6 @@ export function StopsPage() {
         },
       },
     )
-
-  const confirmDeactivate = () =>
-    modals.openConfirmModal({
-      title: 'Deaktiviraj stanice',
-      children: (
-        <Text size="sm">
-          Odabrane stanice ({selected.size}) postaju neaktivne: vožnje ih preskaču, a ostale stanice
-          zadržavaju svoja vremena. Kolodvori se ne deaktiviraju, nego njihovi peroni.
-        </Text>
-      ),
-      labels: { confirm: 'Deaktiviraj', cancel: 'Odustani' },
-      confirmProps: { color: 'red' },
-      onConfirm: () => applyActive(false),
-    })
 
   const filterSelect = (key: string, label: string, data: { value: string; label: string }[]) => (
     <Select
@@ -455,7 +458,7 @@ export function StopsPage() {
           color="red"
           leftSection={<IconCircleOff size={14} />}
           loading={setActive.isPending && !setActive.variables.isActive}
-          onClick={confirmDeactivate}
+          onClick={() => applyActive(false)}
         >
           Deaktiviraj
         </Button>

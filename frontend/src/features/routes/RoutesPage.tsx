@@ -1,6 +1,5 @@
 import { Button, Group, Menu, Select, Stack, Text, TextInput, Title } from '@mantine/core'
 import { useDebouncedCallback, useDisclosure } from '@mantine/hooks'
-import { modals } from '@mantine/modals'
 import { notifications } from '@mantine/notifications'
 import {
   IconBuildingCommunity,
@@ -41,6 +40,7 @@ import { routeTypeOptions } from './routeTypes'
 import { showError } from '@/lib/notify'
 import { EmptyState } from '@/components/EmptyState'
 import { Link } from 'react-router'
+import { showUndo } from '@/lib/undo'
 
 const yesNo = (yes: string, no: string) => [
   { value: 'true', label: yes },
@@ -116,68 +116,69 @@ export function RoutesPage() {
     )
   }
 
-  const done = (message: string) => {
-    notifications.show({ color: 'green', message })
-    setSelected(new Map())
-  }
+  const restored = () => notifications.show({ message: 'Vraćeno kako je bilo.' })
 
   const failed = (error: Error) => showError('Linije nisu promijenjene', error)
 
-  const applyActive = (isActive: boolean) =>
+  // Skupne izmjene se odmah izvrše; obavijest nudi „Poništi”, koje vraća
+  // prijašnje stanje svake linije (aktivnost ili prijevoznika).
+  const applyActive = (isActive: boolean) => {
+    const before = [...selected.values()]
     setActive.mutate(
-      { ids: [...selected.keys()], isActive },
+      { ids: before.map((r) => r.id), isActive },
       {
-        onSuccess: ({ changed }) =>
-          done(
-            changed === 0
-              ? `Odabrane linije su već ${isActive ? 'aktivne' : 'neaktivne'}.`
-              : `${isActive ? 'Aktivirano' : 'Deaktivirano'}: ${changed} ${routesNoun(changed)}.`,
-          ),
+        onSuccess: ({ changed }) => {
+          setSelected(new Map())
+          if (changed === 0) {
+            notifications.show({
+              message: `Odabrane linije su već ${isActive ? 'aktivne' : 'neaktivne'}.`,
+            })
+            return
+          }
+          const ids = before.filter((r) => r.isActive !== isActive).map((r) => r.id)
+          showUndo({
+            message: isActive
+              ? `Aktivirano: ${changed} ${routesNoun(changed)}.`
+              : `Deaktivirano: ${changed} ${routesNoun(changed)}. Ne izvoze se u GTFS; vožnje ostaju.`,
+            onUndo: () =>
+              setActive.mutate(
+                { ids, isActive: !isActive },
+                { onSuccess: () => restored(), onError: failed },
+              ),
+          })
+        },
         onError: failed,
       },
     )
+  }
 
-  const names = () =>
-    [...selected.values()].slice(0, 6).map(routeLabel).join(', ') + (selected.size > 6 ? ' …' : '')
-
-  const confirmDeactivate = () =>
-    modals.openConfirmModal({
-      title: 'Deaktiviraj linije',
-      children: (
-        <Text size="sm">
-          Odabrane linije ({selected.size}) postaju neaktivne i ne izvoze se u GTFS: {names()}.
-          Vožnje i vozni red ostaju.
-        </Text>
-      ),
-      labels: { confirm: 'Deaktiviraj', cancel: 'Odustani' },
-      confirmProps: { color: 'red' },
-      onConfirm: () => applyActive(false),
-    })
-
-  const confirmAgency = (agency: { id: string; name: string }) =>
-    modals.openConfirmModal({
-      title: 'Promijeni prijevoznika',
-      children: (
-        <Text size="sm">
-          Odabrane linije ({selected.size}) prelaze prijevozniku {agency.name}: {names()}. Vožnje i
-          vozni red ostaju.
-        </Text>
-      ),
-      labels: { confirm: 'Premjesti', cancel: 'Odustani' },
-      onConfirm: () =>
-        setAgency.mutate(
-          { ids: [...selected.keys()], agencyId: agency.id },
-          {
-            onSuccess: ({ changed }) =>
-              done(
-                changed === 0
-                  ? `Odabrane linije već vozi ${agency.name}.`
-                  : `${agency.name}: premješteno ${changed} ${routesNoun(changed)}.`,
-              ),
-            onError: failed,
-          },
-        ),
-    })
+  const moveToAgency = (agency: { id: string; name: string }) => {
+    const before = [...selected.values()]
+    setAgency.mutate(
+      { ids: before.map((r) => r.id), agencyId: agency.id },
+      {
+        onSuccess: ({ changed }) => {
+          setSelected(new Map())
+          if (changed === 0) {
+            notifications.show({ message: `Odabrane linije već vozi ${agency.name}.` })
+            return
+          }
+          const previous = new Map<string, string[]>()
+          for (const route of before.filter((r) => r.agencyId !== agency.id)) {
+            previous.set(route.agencyId, [...(previous.get(route.agencyId) ?? []), route.id])
+          }
+          showUndo({
+            message: `${agency.name}: premješteno ${changed} ${routesNoun(changed)}.`,
+            onUndo: () =>
+              void Promise.all(
+                [...previous].map(([agencyId, ids]) => setAgency.mutateAsync({ ids, agencyId })),
+              ).then(restored, failed),
+          })
+        },
+        onError: failed,
+      },
+    )
+  }
 
   const filterSelect = (key: string, label: string, data: { value: string; label: string }[]) => (
     <Select
@@ -329,7 +330,7 @@ export function RoutesPage() {
           color="red"
           leftSection={<IconCircleOff size={14} />}
           loading={setActive.isPending && !setActive.variables.isActive}
-          onClick={confirmDeactivate}
+          onClick={() => applyActive(false)}
         >
           Deaktiviraj
         </Button>
@@ -348,7 +349,7 @@ export function RoutesPage() {
             <Menu.Dropdown>
               <Menu.Label>Premjesti prijevozniku</Menu.Label>
               {agencies.data?.map((agency) => (
-                <Menu.Item key={agency.id} onClick={() => confirmAgency(agency)}>
+                <Menu.Item key={agency.id} onClick={() => moveToAgency(agency)}>
                   {agency.name}
                 </Menu.Item>
               ))}
