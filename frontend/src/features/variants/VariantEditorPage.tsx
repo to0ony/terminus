@@ -977,7 +977,7 @@ function VariantEditor({
                     </>
                   )}
                   {' · '}
-                  <Kbd size="xs">F</Kbd> stanica na karti
+                  <Kbd size="xs">F</Kbd> stanica na karti · <Kbd size="xs">?</Kbd> svi prečaci
                 </Text>
               </Stack>
             </Paper>

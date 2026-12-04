@@ -6,6 +6,7 @@ import { Logo } from '@/components/Logo'
 import { navigation } from './navigation'
 import { UserMenu } from './UserMenu'
 import { CommandPalette, SearchButton } from './CommandPalette'
+import { useShortcutsHotkey } from '@/features/shortcuts/openShortcuts'
 
 /**
  * Dashboard: zaglavlje, izbornik lijevo (na mobitelu ladica) i sadržaj stranice.
@@ -19,6 +20,7 @@ export function AppLayout() {
   })
   const desktop = useMediaQuery('(min-width: 48em)')
   const { pathname } = useLocation()
+  useShortcutsHotkey()
 
   // Na mobitelu je izbornik ladica, uvijek pune širine.
   const compact = minimized && desktop === true

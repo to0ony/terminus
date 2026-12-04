@@ -1,4 +1,5 @@
 import {
+  Anchor,
   Alert,
   Button,
   Checkbox,
@@ -28,6 +29,7 @@ import {
   stretchTrip,
   withDayTypes,
 } from './model'
+import { openShortcuts } from '@/features/shortcuts/openShortcuts'
 
 interface TripPanelProps {
   trips: EditorTrip[]
@@ -118,23 +120,21 @@ function Overview(props: TripPanelProps) {
           Upute
         </Text>
         <Help keys="Klik" text="odabir vožnje (Ctrl+klik dodaje)" />
-        <Help keys="Povuci crtu" text="pomak cijele vožnje" />
         {approximate ? (
           <Help keys="Povuci zadnju točkicu" text="dolazak na terminus (trajanje vožnje)" />
         ) : (
           <Help keys="Povuci točkicu" text="vrijeme na stanici; sa Shiftom i sve iza" />
         )}
         <Help keys="Klik u retku prve stanice" text="nova vožnja" />
-        <Help keys="Povuci po praznom" text="odabir okvirom" />
-        <Help keys="↑ ↓" text="prethodna / sljedeća vožnja" />
-        <Help keys="Ctrl+A" text="odabire sve vožnje" />
-        <Help keys="← →" text="±1 min (Shift ±5)" />
-        <Help keys="Del" text="briše odabrane" />
-        <Help keys="N" text="crtanje nove vožnje" />
-        <Help keys="Ctrl+Z / Ctrl+Y" text="poništi / ponovi" />
-        <Help keys="Ctrl+S" text="spremi" />
-        <Help keys="+ / − / 0" text="približi, udalji, cijeli dan" />
-        <Help keys="Kotačić" text="zum; Shift+kotačić pomak" />
+        <Anchor
+          component="button"
+          type="button"
+          size="xs"
+          ta="left"
+          onClick={() => openShortcuts(window.location.pathname)}
+        >
+          Svi prečaci <Kbd size="xs">?</Kbd>
+        </Anchor>
       </Stack>
     </Stack>
   )
