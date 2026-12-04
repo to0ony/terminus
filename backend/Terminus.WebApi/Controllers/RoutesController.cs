@@ -19,6 +19,7 @@ public class RoutesController(
     ILiveMapService liveMapService,
     IRouteDiagramService routeDiagramService,
     IRouteTimetableExcelService timetableExcelService,
+    IRouteTimetablePdfService timetablePdfService,
     IOutputCacheStore outputCache,
     TimeProvider timeProvider) : ControllerBase
 {
@@ -200,6 +201,21 @@ public class RoutesController(
     {
         var timetable = await timetableService.GetRouteTimetableAsync(id, query.ToQuery(), timeProvider.GetUtcNow(), cancellationToken);
         return Ok(timetable.ToResponse());
+    }
+
+    /// <summary>
+    /// Vozni red cijele linije za ispis (PDF), A4 uspravno: svaki tip dana koji
+    /// vrijedi od danas na svojoj stranici, smjerovi kao tablice stanica i vožnji.
+    /// 422 ako linija ne vozi ni u jednom tipu dana.
+    /// </summary>
+    [HttpGet("{id:guid}/timetable.pdf")]
+    [ProducesResponseType<FileContentResult>(StatusCodes.Status200OK, "application/pdf")]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status404NotFound)]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status422UnprocessableEntity)]
+    public async Task<IActionResult> GetTimetablePdf(Guid id, CancellationToken cancellationToken)
+    {
+        var pdf = await timetablePdfService.GetPdfAsync(id, timeProvider.GetUtcNow(), cancellationToken);
+        return File(pdf.Content, "application/pdf", pdf.FileName);
     }
 
     /// <summary>

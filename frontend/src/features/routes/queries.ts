@@ -164,6 +164,24 @@ export function useRouteDiagramPdf(id: string) {
 }
 
 /**
+ * PDF vozni red cijele linije: svaki tip dana na svojoj stranici. Ako linija
+ * ne vozi ni u jednom tipu dana, backend vraća 422.
+ */
+export function useRouteTimetablePdf(id: string) {
+  return useMutation({
+    mutationFn: async (): Promise<DownloadedFile> => {
+      const result = await api.GET('/api/routes/{id}/timetable.pdf', {
+        params: { path: { id } },
+        parseAs: 'blob',
+      })
+      const blob = unwrap(result) as unknown as Blob
+      return { blob, fileName: fileNameOf(result.response) ?? 'vozni-red.pdf' }
+    },
+    meta: { handlesErrors: true },
+  })
+}
+
+/**
  * Excel vozni red linije za jedan dan (bez datuma današnji), svaki smjer na
  * svom listu. Ako linija taj dan ne vozi, backend vraća 422.
  */

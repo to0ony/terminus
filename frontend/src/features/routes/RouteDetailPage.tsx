@@ -37,6 +37,7 @@ import {
   useRouteDiagramPdf,
   useRoutePatterns,
   useRouteTimetable,
+  useRouteTimetablePdf,
   useRouteTimetableXlsx,
 } from './queries'
 import { RouteBadge } from './RouteBadge'
@@ -63,6 +64,7 @@ export function RouteDetailPage() {
   const [pdfOpened, pdf] = useDisclosure(false)
   const diagramPdf = useRouteDiagramPdf(routeId)
   const timetableXlsx = useRouteTimetableXlsx(routeId)
+  const timetablePdf = useRouteTimetablePdf(routeId)
 
   const directions = directionOptions(patterns.data ?? [])
   const direction =
@@ -92,6 +94,17 @@ export function RouteDetailPage() {
   // Dan koji se vidi u tablici (bez odabira današnji), oba smjera.
   const exportXlsx = () =>
     timetableXlsx.mutate(timetable.data?.date ?? date ?? undefined, {
+      onSuccess: saveFile,
+      onError: (error) =>
+        notifications.show({
+          color: 'red',
+          title: 'Izvoz nije uspio',
+          message: errorMessage(error),
+        }),
+    })
+
+  const exportPdf = () =>
+    timetablePdf.mutate(undefined, {
       onSuccess: saveFile,
       onError: (error) =>
         notifications.show({
@@ -162,6 +175,14 @@ export function RouteDetailPage() {
                 onClick={pdf.open}
               >
                 PDF shema linije
+              </Menu.Item>
+              <Menu.Item
+                leftSection={<IconFileTypePdf size={14} />}
+                // Bez vožnji nema voznog reda.
+                disabled={!patterns.data?.length || timetablePdf.isPending}
+                onClick={exportPdf}
+              >
+                PDF vozni red linije
               </Menu.Item>
               <Menu.Divider />
               <Menu.Item
