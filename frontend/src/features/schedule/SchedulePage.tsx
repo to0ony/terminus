@@ -152,6 +152,11 @@ export function SchedulePage() {
           ? fallback.id
           : null))
 
+  // Usporedba u boji svog tipa dana; isti tip druge sezone ima istu boju, pa je siv.
+  const comparedType = dayTypes.find((d) => d.id === compareId)
+  const ghostColor =
+    comparedType && comparedType.color !== current?.color ? comparedType.color : 'gray'
+
   const shown = useSchedule(routeId, direction, calendarId, ready && calendarId !== null)
   const compared = useSchedule(routeId, direction, compareId, compareId !== null)
 
@@ -289,6 +294,18 @@ export function SchedulePage() {
               data={compareData(groups, calendarId)}
               value={compareId ?? 'none'}
               onChange={(value) => setParam('cmp', value)}
+              leftSection={
+                comparedType && (
+                  <Box
+                    w={10}
+                    h={3}
+                    style={{
+                      borderRadius: 2,
+                      background: `var(--mantine-color-${ghostColor}-${ghostColor === 'gray' ? '5' : 'filled'})`,
+                    }}
+                  />
+                )
+              }
               renderOption={({ option }) =>
                 dayTypes.find((d) => d.id === option.value)?.name ?? option.label
               }
@@ -330,6 +347,7 @@ export function SchedulePage() {
           dayTypes={dayTypes}
           schedule={shown.data}
           ghosts={compared.data?.trips ?? []}
+          ghostColor={ghostColor}
           onReload={() => void shown.refetch()}
         />
       )}
@@ -344,6 +362,7 @@ interface ScheduleEditorProps {
   dayTypes: DayTypeOption[]
   schedule: Schedule
   ghosts: Schedule['trips']
+  ghostColor: string
   onReload: () => void
 }
 
@@ -354,6 +373,7 @@ function ScheduleEditor({
   dayTypes,
   schedule,
   ghosts,
+  ghostColor,
   onReload,
 }: ScheduleEditorProps) {
   const original = useMemo(() => schedule.trips.map(fromResponse), [schedule])
@@ -866,6 +886,7 @@ function ScheduleEditor({
                 positions={positions}
                 trips={visible}
                 ghosts={ghostTrips}
+                ghostColor={ghostColor}
                 color={dayType.color}
                 selected={editor.selected}
                 invalid={invalid}

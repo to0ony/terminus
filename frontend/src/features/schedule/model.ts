@@ -538,3 +538,35 @@ function newTrip(
     })),
   }
 }
+
+/** Odsječak vožnje: polazak s jedne stanice i dolazak na sljedeću. */
+function segmentKey(trip: EditorTrip, i: number): string {
+  const from = trip.stopTimes[i]
+  const to = trip.stopTimes[i + 1]
+  return `${from.stopId}@${from.departureTime}>${to.stopId}@${to.arrivalTime}`
+}
+
+/**
+ * Odsječci vožnji za usporedbu (polazak, sljedeća stanica, dolazak), da se
+ * na grafikonu istaknu dijelovi koje obje vožnje voze u isto vrijeme.
+ */
+export function segmentsOf(trips: EditorTrip[]): Set<string> {
+  const result = new Set<string>()
+  for (const trip of trips) {
+    for (let i = 0; i < trip.stopTimes.length - 1; i++) {
+      result.add(segmentKey(trip, i))
+    }
+  }
+  return result
+}
+
+/** Indeksi odsječaka vožnje (od stanice i do i + 1) koji postoje i u usporedbi. */
+export function sharedSegments(trip: EditorTrip, segments: Set<string>): number[] {
+  const result: number[] = []
+  for (let i = 0; i < trip.stopTimes.length - 1; i++) {
+    if (segments.has(segmentKey(trip, i))) {
+      result.push(i)
+    }
+  }
+  return result
+}

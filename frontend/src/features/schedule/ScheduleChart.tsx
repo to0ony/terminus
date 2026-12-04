@@ -12,6 +12,8 @@ import {
   resizeView,
   moveStop,
   rowIndexes,
+  segmentsOf,
+  sharedSegments,
   shiftTrip,
   type View,
 } from './model'
@@ -38,6 +40,8 @@ interface ScheduleChartProps {
   trips: EditorTrip[]
   /** Vožnje drugog tipa dana za usporedbu; samo se prikazuju. */
   ghosts: EditorTrip[]
+  /** Mantine boja tipa dana s kojim se uspoređuje. */
+  ghostColor: string
   /** Mantine boja tipa dana (npr. "blue"). */
   color: string
   selected: string[]
@@ -166,7 +170,7 @@ export function ScheduleChart(props: ScheduleChartProps) {
     }
     const ctx = canvas.getContext('2d')!
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0)
-    const colors = palette(p.color)
+    const colors = palette(p.color, p.ghostColor)
     const g = geometry(width)
     const [v0, v1] = p.view
 
@@ -305,12 +309,38 @@ export function ScheduleChart(props: ScheduleChartProps) {
       }
     }
 
+    ctx.globalAlpha = 0.45
     for (const ghost of p.ghosts) {
-      drawTrip(ghost, colors.ghost, 1, false)
+      drawTrip(ghost, colors.ghost, 1.5, false)
     }
+    ctx.globalAlpha = 1
     const selected = new Set(p.selected)
     const trips = displayed()
     const showDots = pxPerMinute >= 2.5
+
+    // Dijelovi koje vožnja i vožnja za usporedbu voze u isto vrijeme: deblja
+    // crta u boji usporedbe, preko koje ide vožnja u svojoj boji.
+    if (p.ghosts.length > 0) {
+      const segments = segmentsOf(p.ghosts)
+      ctx.lineCap = 'round'
+      for (const trip of trips) {
+        const rows = rowsOf(trip)
+        for (const i of sharedSegments(trip, segments)) {
+          const from = trip.stopTimes[i]
+          const to = trip.stopTimes[i + 1]
+          ctx.beginPath()
+          ctx.moveTo(g.x(from.departureTime), g.y(rows[i]))
+          ctx.lineTo(g.x(to.arrivalTime), g.y(rows[i + 1]))
+          ctx.strokeStyle = colors.ghost
+          ctx.lineWidth = 9
+          ctx.stroke()
+          ctx.strokeStyle = colors.trip
+          ctx.lineWidth = 3
+          ctx.stroke()
+        }
+      }
+      ctx.lineCap = 'butt'
+    }
     for (const trip of trips) {
       if (!selected.has(trip.key)) {
         drawTrip(trip, p.invalid.has(trip.key) ? colors.invalid : colors.trip, 1.5, showDots)
@@ -802,7 +832,7 @@ function tooltip(
 }
 
 /** Boje iz Mantine teme (CSS varijable), da grafikon prati svijetlu i tamnu temu. */
-function palette(color: string) {
+function palette(color: string, ghostColor: string) {
   const css = getComputedStyle(document.documentElement)
   const v = (name: string) => css.getPropertyValue(name).trim()
   const dark = document.documentElement.getAttribute('data-mantine-color-scheme') === 'dark'
@@ -817,7 +847,8 @@ function palette(color: string) {
     trip: v(`--mantine-color-${color}-filled`),
     selected: v(`--mantine-color-${color}-${dark ? '3' : '9'}`),
     invalid: v('--mantine-color-red-filled'),
-    ghost: dark ? 'rgba(255,255,255,0.18)' : 'rgba(0,0,0,0.16)',
+    // Siva "filled" je u tamnoj temi gotovo crna, pa usporedba uzima srednju sivu.
+    ghost: v(`--mantine-color-${ghostColor}-${ghostColor === 'gray' ? '5' : 'filled'}`),
     box: dark ? 'rgba(120,160,255,0.12)' : 'rgba(30,90,200,0.08)',
     tooltip: dark ? 'rgba(240,240,240,0.95)' : 'rgba(20,20,20,0.85)',
     tooltipText: dark ? '#111' : '#fff',

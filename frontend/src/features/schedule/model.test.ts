@@ -22,6 +22,8 @@ import {
   tripFromVariant,
   validateTrip,
   withDayTypes,
+  segmentsOf,
+  sharedSegments,
 } from './model'
 
 describe('resizeView', () => {
@@ -348,5 +350,36 @@ describe('approximate trips', () => {
   it('move only one stop on an exact route', () => {
     const moved = moveStop(trip('t1', ['a', 'b', 'c'], 3600), 2, 60, false, false)
     expect(times(moved)).toEqual([3600, 3720, 3900])
+  })
+})
+
+describe('sharedSegments', () => {
+  const trip = (key: string, times: [string, number][]) =>
+    ({
+      key,
+      stopTimes: times.map(([stopId, t]) => ({ stopId, arrivalTime: t, departureTime: t })),
+    }) as unknown as EditorTrip
+
+  it('finds the legs both trips run at the same time', () => {
+    const ghost = trip('g', [
+      ['a', 100],
+      ['b', 200],
+      ['c', 300],
+    ])
+    const same = trip('s', [
+      ['a', 100],
+      ['b', 200],
+      ['c', 360],
+    ])
+    expect(sharedSegments(same, segmentsOf([ghost]))).toEqual([0])
+    expect(
+      sharedSegments(
+        trip('x', [
+          ['a', 160],
+          ['b', 260],
+        ]),
+        segmentsOf([ghost]),
+      ),
+    ).toEqual([])
   })
 })
