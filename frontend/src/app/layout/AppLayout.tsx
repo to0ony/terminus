@@ -5,6 +5,7 @@ import { Link, Outlet, useLocation } from 'react-router'
 import { Logo } from '@/components/Logo'
 import { navigation } from './navigation'
 import { UserMenu } from './UserMenu'
+import { CommandPalette, SearchButton } from './CommandPalette'
 
 /**
  * Dashboard: zaglavlje, izbornik lijevo (na mobitelu ladica) i sadržaj stranice.
@@ -42,8 +43,12 @@ export function AppLayout() {
               <Logo height={18} />
             </Link>
           </Group>
-          <UserMenu />
+          <Group gap="md" wrap="nowrap">
+            <SearchButton />
+            <UserMenu />
+          </Group>
         </Group>
+        <CommandPalette />
       </AppShell.Header>
 
       <AppShell.Navbar p="xs">
