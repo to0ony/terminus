@@ -5,7 +5,6 @@ import {
   Button,
   Chip,
   Group,
-  Modal,
   Paper,
   Stack,
   Text,
@@ -18,6 +17,8 @@ import { ApiError, errorMessage } from '@/api/errors'
 import { formatNumber } from '@/lib/format'
 import { type DayTypeRequest, type Season, useSaveDayTypes } from './queries'
 import { dayTypeColor, weekdays } from './seasonDays'
+import { useDirtyValues } from '@/components/dirtyGuard'
+import { GuardedModal } from '@/components/GuardedModal'
 
 type WeekdayKey = (typeof weekdays)[number]['key']
 
@@ -30,9 +31,9 @@ interface DayTypesDialogProps {
 /** Nazivi i dani u tjednu tipova dana; dodavanje i brisanje. */
 export function DayTypesDialog({ season, opened, onClose }: DayTypesDialogProps) {
   return (
-    <Modal opened={opened} onClose={onClose} title="Tipovi dana" size="lg">
+    <GuardedModal opened={opened} onClose={onClose} title="Tipovi dana" size="lg">
       {opened && <DayTypesForm season={season} onClose={onClose} />}
-    </Modal>
+    </GuardedModal>
   )
 }
 
@@ -48,6 +49,7 @@ function DayTypesForm({ season, onClose }: { season: Season; onClose: () => void
   const [rows, setRows] = useState<Row[]>(() =>
     season.dayTypes.map((t) => ({ ...t, key: t.id, tripCount: t.tripCount })),
   )
+  useDirtyValues(rows)
 
   const update = (key: string, change: Partial<Row>) =>
     setRows((current) => current.map((row) => (row.key === key ? { ...row, ...change } : row)))

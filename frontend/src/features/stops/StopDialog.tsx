@@ -2,7 +2,6 @@ import {
   Alert,
   Button,
   Group,
-  Modal,
   SegmentedControl,
   Select,
   SimpleGrid,
@@ -16,6 +15,8 @@ import { useState } from 'react'
 import { ApiError, errorMessage } from '@/api/errors'
 import { type Stop, type StopRequest, useSaveStop, useStops } from './queries'
 import { suggestStopCode } from './stopCode'
+import { useDirtyValues } from '@/components/dirtyGuard'
+import { GuardedModal } from '@/components/GuardedModal'
 
 /** Početne vrijednosti nove stanice (npr. peron kolodvora preuzima naziv). */
 export interface NewStop {
@@ -38,11 +39,11 @@ interface StopDialogProps {
 /** Nova stanica ili izmjena postojeće: naziv, peron, vrsta, kolodvor, pristupačnost. */
 export function StopDialog({ stop, create, opened, onClose, onSaved }: StopDialogProps) {
   return (
-    <Modal opened={opened} onClose={onClose} title={stop ? 'Uredi stanicu' : 'Nova stanica'}>
+    <GuardedModal opened={opened} onClose={onClose} title={stop ? 'Uredi stanicu' : 'Nova stanica'}>
       {opened && (stop || create) && (
         <StopForm stop={stop} create={create ?? null} onClose={onClose} onSaved={onSaved} />
       )}
-    </Modal>
+    </GuardedModal>
   )
 }
 
@@ -71,6 +72,16 @@ function StopForm({
   )
   const [wheelchair, setWheelchair] = useState(String(stop?.wheelchairBoarding ?? 0))
   const [isActive, setIsActive] = useState(stop?.isActive ?? true)
+  useDirtyValues([
+    name,
+    platformCode,
+    publicCode,
+    code,
+    locationType,
+    parentId,
+    wheelchair,
+    isActive,
+  ])
 
   // Kolodvori za odabir nadređene stanice, traže se po nazivu.
   const [stationSearch, setStationSearch] = useState('')

@@ -4,7 +4,6 @@ import {
   Button,
   ColorInput,
   Group,
-  Modal,
   Radio,
   Select,
   SimpleGrid,
@@ -20,6 +19,8 @@ import { useAgencies } from '@/features/agencies/queries'
 import { toHex } from '@/lib/color'
 import { type Route, type TimeMode, useRoutes, useSaveRoute } from './queries'
 import { routeTypeOptions } from './routeTypes'
+import { useDirtyValues } from '@/components/dirtyGuard'
+import { GuardedModal } from '@/components/GuardedModal'
 
 interface RouteDialogProps {
   /** Linija za izmjenu; bez nje nova linija. */
@@ -31,14 +32,14 @@ interface RouteDialogProps {
 /** Nova linija ili izmjena osnovnih podataka linije (oznaka, naziv, vrsta, boje). */
 export function RouteDialog({ route, opened, onClose }: RouteDialogProps) {
   return (
-    <Modal
+    <GuardedModal
       opened={opened}
       onClose={onClose}
       title={route ? 'Uredi liniju' : 'Nova linija'}
       size="lg"
     >
       {opened && <RouteForm route={route} onClose={onClose} />}
-    </Modal>
+    </GuardedModal>
   )
 }
 
@@ -63,6 +64,17 @@ function RouteForm({ route, onClose }: { route?: Route; onClose: () => void }) {
   const usual: TimeMode =
     approximateCount * 2 > (routes.data?.items.length ?? 0) ? 'Approximate' : 'Exact'
   const [timeMode, setTimeMode] = useState<TimeMode | null>(route?.timeMode ?? null)
+  useDirtyValues([
+    shortName,
+    longName,
+    code,
+    agencyId,
+    routeType,
+    color,
+    textColor,
+    isActive,
+    timeMode,
+  ])
   const shownTimeMode = timeMode ?? usual
 
   const agency = agencyId ?? agencies.data?.[0]?.id ?? null

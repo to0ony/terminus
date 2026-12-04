@@ -1,4 +1,4 @@
-import { Alert, Button, Checkbox, Group, List, Modal, Stack, Text, TextInput } from '@mantine/core'
+import { Alert, Button, Checkbox, Group, List, Stack, Text, TextInput } from '@mantine/core'
 import { DatePickerInput, type DatesRangeValue } from '@mantine/dates'
 import { notifications } from '@mantine/notifications'
 import { IconCalendar } from '@tabler/icons-react'
@@ -8,6 +8,8 @@ import { ApiError, errorMessage } from '@/api/errors'
 import { formatNumber } from '@/lib/format'
 import { copyName, nextYear } from './copySeason'
 import { type Season, useCopySeason } from './queries'
+import { useDirtyValues } from '@/components/dirtyGuard'
+import { GuardedModal } from '@/components/GuardedModal'
 
 interface CopySeasonDialogProps {
   season: Season
@@ -18,9 +20,9 @@ interface CopySeasonDialogProps {
 /** Kopija sezone za drugo razdoblje, zadano isto razdoblje sljedeće godine. */
 export function CopySeasonDialog({ season, opened, onClose }: CopySeasonDialogProps) {
   return (
-    <Modal opened={opened} onClose={onClose} title="Kopiraj sezonu" size="lg">
+    <GuardedModal opened={opened} onClose={onClose} title="Kopiraj sezonu" size="lg">
       {opened && <CopySeasonForm season={season} onClose={onClose} />}
-    </Modal>
+    </GuardedModal>
   )
 }
 
@@ -36,6 +38,7 @@ function CopySeasonForm({ season, onClose }: { season: Season; onClose: () => vo
   ])
   const [withTrips, setWithTrips] = useState(tripCount > 0)
   const [from, to] = range
+  useDirtyValues([name, range, withTrips])
 
   const submit = () => {
     if (!from || !to) {

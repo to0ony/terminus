@@ -4,6 +4,7 @@ import { errorMessage } from '@/api/errors'
 import { formatNumber } from '@/lib/format'
 import { AgencyForm } from './AgencyForm'
 import { type Agency, useDeleteAgency, useSaveAgency } from './queries'
+import { GuardedModal } from '@/components/GuardedModal'
 
 interface AgencyDialogProps {
   /** Prijevoznik za izmjenu; bez njega nov. */
@@ -17,7 +18,7 @@ interface AgencyDialogProps {
 /** Nov prijevoznik ili izmjena postojećeg. */
 export function AgencyDialog({ agency, defaultTimezone, opened, onClose }: AgencyDialogProps) {
   return (
-    <Modal
+    <GuardedModal
       opened={opened}
       onClose={onClose}
       title={agency ? 'Uredi prijevoznika' : 'Novi prijevoznik'}
@@ -26,7 +27,7 @@ export function AgencyDialog({ agency, defaultTimezone, opened, onClose }: Agenc
       {opened && (
         <AgencyFormBody agency={agency} defaultTimezone={defaultTimezone} onClose={onClose} />
       )}
-    </Modal>
+    </GuardedModal>
   )
 }
 

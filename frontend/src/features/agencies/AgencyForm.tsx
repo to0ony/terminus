@@ -17,6 +17,7 @@ import { z } from 'zod'
 import { ApiError, errorMessage } from '@/api/errors'
 import { isHttpUrl } from '@/lib/url'
 import type { Agency } from './queries'
+import { useReportDirty } from '@/components/dirtyGuard'
 
 const optionalText = z.string().trim()
 
@@ -101,7 +102,7 @@ export function AgencyForm({
     control,
     handleSubmit,
     setError,
-    formState: { errors, isSubmitting },
+    formState: { errors, isSubmitting, isDirty },
   } = useForm<AgencyFormValues>({
     resolver: zodResolver(
       // Postojeći prijevoznik mora zadržati GTFS oznaku; novi je može dobiti iz naziva.
@@ -118,6 +119,8 @@ export function AgencyForm({
       lang: agency?.lang ?? 'hr',
     },
   })
+
+  useReportDirty(isDirty)
 
   const submit = handleSubmit(async (values) => {
     setFormError(null)

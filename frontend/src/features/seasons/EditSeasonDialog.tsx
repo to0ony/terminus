@@ -1,4 +1,4 @@
-import { Alert, Button, Group, List, Modal, Stack, Text, TextInput } from '@mantine/core'
+import { Alert, Button, Group, List, Stack, Text, TextInput } from '@mantine/core'
 import { DatePickerInput, type DatesRangeValue } from '@mantine/dates'
 import { IconCalendar } from '@tabler/icons-react'
 import { useState } from 'react'
@@ -6,6 +6,8 @@ import { ApiError, errorMessage } from '@/api/errors'
 import { HolidayFields } from './HolidayFields'
 import { type HolidayRule, holidayRuleToApi } from './holidayRule'
 import { type Season, useUpdateSeason } from './queries'
+import { useDirtyValues } from '@/components/dirtyGuard'
+import { GuardedModal } from '@/components/GuardedModal'
 
 interface EditSeasonDialogProps {
   season: Season
@@ -16,9 +18,9 @@ interface EditSeasonDialogProps {
 /** Naziv, razdoblje i praznici sezone. */
 export function EditSeasonDialog({ season, opened, onClose }: EditSeasonDialogProps) {
   return (
-    <Modal opened={opened} onClose={onClose} title="Uredi sezonu" size="lg">
+    <GuardedModal opened={opened} onClose={onClose} title="Uredi sezonu" size="lg">
       {opened && <EditSeasonForm season={season} onClose={onClose} />}
-    </Modal>
+    </GuardedModal>
   )
 }
 
@@ -36,6 +38,7 @@ function EditSeasonForm({ season, onClose }: { season: Season; onClose: () => vo
   )
 
   const [from, to] = range
+  useDirtyValues([name, range, country, rule])
 
   const submit = () => {
     if (!from || !to) {
