@@ -105,6 +105,7 @@ namespace Terminus.DAL.Migrations
                     public_url = table.Column<string>(type: "text", nullable: true),
                     public_gtfs_enabled = table.Column<bool>(type: "boolean", nullable: false, defaultValue: false),
                     public_map_enabled = table.Column<bool>(type: "boolean", nullable: false, defaultValue: false),
+                    pdf_logo_enabled = table.Column<bool>(type: "boolean", nullable: false, defaultValue: false),
                     logo = table.Column<byte[]>(type: "bytea", nullable: true),
                     logo_content_type = table.Column<string>(type: "text", nullable: true),
                     logo_updated_at = table.Column<DateTime>(type: "timestamp with time zone", nullable: true),

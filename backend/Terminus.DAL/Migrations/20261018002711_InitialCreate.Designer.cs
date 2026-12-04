@@ -517,6 +517,12 @@ namespace Terminus.DAL.Migrations
                         .HasColumnType("timestamp with time zone")
                         .HasColumnName("logo_updated_at");
 
+                    b.Property<bool>("PdfLogoEnabled")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("boolean")
+                        .HasDefaultValue(false)
+                        .HasColumnName("pdf_logo_enabled");
+
                     b.Property<string>("PrimaryColor")
                         .HasColumnType("text")
                         .HasColumnName("primary_color");
