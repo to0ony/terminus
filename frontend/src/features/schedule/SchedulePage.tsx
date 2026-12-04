@@ -3,13 +3,17 @@ import {
   Alert,
   Anchor,
   Badge,
+  Box,
   Button,
   Chip,
+  type ComboboxData,
+  Divider,
   Grid,
   Group,
   List,
   Modal,
   Paper,
+  ScrollArea,
   SegmentedControl,
   Select,
   Stack,
@@ -40,7 +44,6 @@ import { useRoute, useRoutePatterns } from '@/features/routes/queries'
 import { RouteBadge } from '@/features/routes/RouteBadge'
 import { useSeasons } from '@/features/seasons/queries'
 import { useRouteVariants, variantDirections } from '@/features/variants/queries'
-import { dayTypeColor } from '@/features/seasons/seasonDays'
 import {
   changes,
   clampView,
@@ -68,17 +71,22 @@ import { CopyDialog, TaktDialog } from './RepeatDialog'
 import { type Drawing, ScheduleChart } from './ScheduleChart'
 import { TripPanel } from './TripPanel'
 import { useScheduleEditor } from './useScheduleEditor'
+import {
+  busiest,
+  counterpart,
+  type DayTypeGroup,
+  type DayTypeOption,
+  dayTypeGroups,
+  defaultDayType,
+  statusLabel,
+} from './dayTypes'
 import { routeLabel } from '@/features/routes/routeLabel'
 import { isCtrl, isTyping } from '@/lib/keyboard'
 
 const noCalendar = '00000000-0000-0000-0000-000000000000'
 
-interface DayTypeOption {
-  id: string
-  label: string
-  color: string
-  count: number
-}
+/** Širina oznaka u zaglavlju, da kontrole stoje u stupcu. */
+const labelWidth = 72
 
 /**
  * Grafikon voznog reda linije (?dir=0|1&cal=<kalendar>&cmp=<kalendar>):
@@ -116,50 +124,31 @@ export function SchedulePage() {
   const schedule = useSchedule(routeId, direction, calendarParam ?? noCalendar, ready)
   const counts = useMemo(() => schedule.data?.tripCounts ?? {}, [schedule.data])
 
-  const dayTypes = useMemo<DayTypeOption[]>(() => {
-    const options: DayTypeOption[] = []
-    for (const season of seasons.data ?? []) {
-      season.dayTypes.forEach((t, index) =>
-        options.push({
-          id: t.id,
-          label: `${t.name} · ${season.name}`,
-          color: dayTypeColor(index),
-          count: counts[t.id] ?? 0,
-        }),
-      )
-    }
-    // Kalendari izvan sezona, samo oni s vožnjama ove linije.
-    for (const calendar of calendars.data?.items ?? []) {
-      if (!calendar.seasonId && (counts[calendar.id] ?? 0) > 0) {
-        options.push({
-          id: calendar.id,
-          label: calendar.name,
-          color: dayTypeColor(options.length),
-          count: counts[calendar.id],
-        })
-      }
-    }
-    return options
-  }, [seasons.data, calendars.data, counts])
+  const groups = useMemo(
+    () => dayTypeGroups(seasons.data ?? [], calendars.data?.items ?? [], counts, todayIso()),
+    [seasons.data, calendars.data, counts],
+  )
+  const dayTypes = useMemo(() => groups.flatMap((g) => g.options), [groups])
 
-  // Zadano tip dana s najviše vožnji; uvoz kalendare samo s datumima zove
-  // "Posebni datumi…", pa kod jednakog broja prednost ima pravi tip dana.
-  const busiest = [...dayTypes].sort(
-    (a, b) =>
-      b.count - a.count ||
-      Number(a.label.startsWith('Posebni')) - Number(b.label.startsWith('Posebni')),
-  )[0]
-  const calendarId = calendarParam ?? busiest?.id ?? null
+  const calendarId = calendarParam ?? defaultDayType(groups)?.id ?? null
   const current = dayTypes.find((d) => d.id === calendarId)
+  const group = groups.find((g) => g.id === current?.groupId)
+  const twin = current ? counterpart(groups, current) : null
 
-  // Bez vožnji u odabranom tipu dana predložak dolazi iz tipa s najviše vožnji.
+  // Bez vožnji u odabranom tipu dana predložak dolazi iz istog tipa druge
+  // sezone (npr. prošle godine), inače iz tipa s najviše vožnji u sezoni.
   const compareParam = searchParams.get('cmp')
+  const fallback = twin && twin.count > 0 ? twin : group ? busiest(group.options) : null
   const compareId =
     compareParam === 'none'
       ? null
       : (compareParam ??
-        (current && current.count === 0 && busiest && busiest.id !== calendarId
-          ? busiest.id
+        (current &&
+        current.count === 0 &&
+        fallback &&
+        fallback.count > 0 &&
+        fallback.id !== calendarId
+          ? fallback.id
           : null))
 
   const shown = useSchedule(routeId, direction, calendarId, ready && calendarId !== null)
@@ -177,6 +166,22 @@ export function SchedulePage() {
       },
       { replace: true },
     )
+
+  // Nova sezona: njen tip dana s najviše vožnji, a usporedba počinje ispočetka.
+  const selectSeason = (groupId: string) => {
+    const target = groups.find((g) => g.id === groupId)
+    if (!target) {
+      return
+    }
+    setSearchParams(
+      (params) => {
+        params.set('cal', busiest(target.options).id)
+        params.delete('cmp')
+        return params
+      },
+      { replace: true },
+    )
+  }
 
   if (route.isPending || patterns.isPending || routeVariants.isPending) {
     return <ChartSkeleton />
@@ -210,40 +215,84 @@ export function SchedulePage() {
               w="fit-content"
             />
           )}
-          <Group gap="xs" align="center">
-            <Text size="sm" c="dimmed">
-              Tip dana:
-            </Text>
-            <Chip.Group
-              value={calendarId ?? ''}
-              onChange={(value) => setParam('cal', String(value))}
-            >
-              <Group gap={6}>
-                {dayTypes.map((d) => (
-                  <Chip key={d.id} value={d.id} color={d.color} size="sm" variant="light">
-                    {d.label} ({d.count})
-                  </Chip>
-                ))}
-              </Group>
-            </Chip.Group>
-          </Group>
+          {groups.length > 1 && group && (
+            <Group gap="xs">
+              <Text size="sm" c="dimmed" w={labelWidth}>
+                Sezona
+              </Text>
+              <Select
+                size="xs"
+                w={260}
+                data={seasonData(groups)}
+                value={group.id}
+                onChange={(value) => value && selectSeason(value)}
+                renderOption={({ option }) => {
+                  const g = groups.find((x) => x.id === option.value)!
+                  return (
+                    <Group gap={6} wrap="nowrap">
+                      <span>{g.name}</span>
+                      <Text span size="xs" c="dimmed">
+                        {statusLabel[g.status]}
+                      </Text>
+                    </Group>
+                  )
+                }}
+                allowDeselect={false}
+              />
+              {group.status !== 'other' && (
+                <Badge
+                  variant="light"
+                  color={group.status === 'current' ? 'green' : 'gray'}
+                  tt="none"
+                >
+                  {statusLabel[group.status]}
+                </Badge>
+              )}
+            </Group>
+          )}
+          {group && (
+            <Group gap="xs" wrap="nowrap" align="center">
+              <Text size="sm" c="dimmed" w={labelWidth} style={{ flexShrink: 0 }}>
+                Tip dana
+              </Text>
+              <ScrollArea type="auto" scrollbarSize={4} style={{ minWidth: 0 }}>
+                <SegmentedControl
+                  size="sm"
+                  value={calendarId ?? ''}
+                  onChange={(value) => setParam('cal', value)}
+                  data={group.options.map((d) => ({
+                    value: d.id,
+                    label: <DayTypeLabel option={d} />,
+                  }))}
+                />
+              </ScrollArea>
+            </Group>
+          )}
           <Group gap="xs">
-            <Text size="sm" c="dimmed">
-              Usporedi s:
+            <Text size="sm" c="dimmed" w={labelWidth}>
+              Usporedi
             </Text>
             <Select
               size="xs"
               w={260}
-              data={[
-                { value: 'none', label: 'ništa' },
-                ...dayTypes
-                  .filter((d) => d.id !== calendarId)
-                  .map((d) => ({ value: d.id, label: d.label })),
-              ]}
+              data={compareData(groups, calendarId)}
               value={compareId ?? 'none'}
               onChange={(value) => setParam('cmp', value)}
+              renderOption={({ option }) =>
+                dayTypes.find((d) => d.id === option.value)?.name ?? option.label
+              }
               allowDeselect={false}
             />
+            {twin && twin.id !== compareId && (
+              <Button
+                size="xs"
+                variant="subtle"
+                leftSection={<IconArrowsExchange size={14} />}
+                onClick={() => setParam('cmp', twin.id)}
+              >
+                isti tip u: {groups.find((g) => g.id === twin.groupId)?.name}
+              </Button>
+            )}
           </Group>
         </Stack>
       </Paper>
@@ -628,11 +677,13 @@ function ScheduleEditor({
       <Group justify="space-between">
         <Group gap="xs">
           <Badge color={dayType.color} variant="light" size="lg" tt="none">
-            {dayType.label}: {visible.length} vožnji
+            {tripsText(visible.length)}
           </Badge>
           <Text size="sm" c="dimmed">
             {formatTime(view[0] % (24 * hour))} – {formatTime(view[1] % (24 * hour))}
           </Text>
+        </Group>
+        <Group gap="xs">
           <Tooltip label="Približi (+)">
             <ActionIcon variant="default" onClick={() => zoom(0.5)} aria-label="Približi">
               <IconZoomIn size={16} />
@@ -646,8 +697,7 @@ function ScheduleEditor({
           <Button size="xs" variant="default" onClick={() => setView(span)}>
             Cijeli dan
           </Button>
-        </Group>
-        <Group gap="xs">
+          <Divider orientation="vertical" />
           <Tooltip label="Poništi (Ctrl+Z)">
             <ActionIcon
               variant="default"
@@ -916,4 +966,72 @@ function ScheduleEditor({
       </Modal>
     </>
   )
+}
+
+/** Tip dana u segmentiranoj kontroli: točka u boji, naziv i broj vožnji. */
+function DayTypeLabel({ option }: { option: DayTypeOption }) {
+  return (
+    <Group gap={6} wrap="nowrap" opacity={option.count === 0 ? 0.6 : 1}>
+      <Box
+        w={8}
+        h={8}
+        style={{ borderRadius: '50%', background: `var(--mantine-color-${option.color}-filled)` }}
+      />
+      <span>{option.name}</span>
+      <Badge
+        size="xs"
+        variant="light"
+        color={option.count === 0 ? 'gray' : option.color}
+        circle={option.count < 10}
+      >
+        {option.count}
+      </Badge>
+    </Group>
+  )
+}
+
+/** Sezone u izborniku: aktualne gore, istekle u svojoj skupini. */
+function seasonData(groups: DayTypeGroup[]): ComboboxData {
+  const item = (g: DayTypeGroup) => ({ value: g.id, label: g.name })
+  const active = groups.filter((g) => g.status !== 'expired')
+  const expired = groups.filter((g) => g.status === 'expired')
+  return expired.length === 0
+    ? active.map(item)
+    : [
+        { group: 'Aktualne', items: active.map(item) },
+        { group: 'Istekle', items: expired.map(item) },
+      ]
+}
+
+/** Tipovi dana za usporedbu, grupirani po sezoni, bez odabranog. */
+function compareData(groups: DayTypeGroup[], calendarId: string | null): ComboboxData {
+  return [
+    { value: 'none', label: 'ništa' },
+    ...groups
+      .map((g) => ({
+        group: g.name,
+        items: g.options
+          .filter((d) => d.id !== calendarId)
+          .map((d) => ({ value: d.id, label: d.label })),
+      }))
+      .filter((g) => g.items.length > 0),
+  ]
+}
+
+function tripsText(count: number): string {
+  const rem10 = count % 10
+  const rem100 = count % 100
+  const word =
+    rem10 === 1 && rem100 !== 11
+      ? 'vožnja'
+      : rem10 >= 2 && rem10 <= 4 && (rem100 < 12 || rem100 > 14)
+        ? 'vožnje'
+        : 'vožnji'
+  return `${count} ${word}`
+}
+
+/** Današnji datum (YYYY-MM-DD) u zoni preglednika. */
+function todayIso(): string {
+  const now = new Date()
+  return `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`
 }
