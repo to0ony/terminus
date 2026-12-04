@@ -8,7 +8,25 @@ import { StatusBadge } from '@/components/StatusBadge'
  * Razdoblje voznog reda linije (kalendari njezinih vožnji). Istekao ili onaj
  * koji uskoro istječe označen je kao na Pregledu; bez vožnji crtica.
  */
-export function Validity({ from, to }: { from: string | null; to: string | null }) {
+export function Validity({
+  from,
+  to,
+  active = false,
+}: {
+  from: string | null
+  to: string | null
+  /** Aktivna linija bez vožnji je upozorenje: u GTFS-u ne vozi ništa. */
+  active?: boolean
+}) {
+  if ((!from || !to) && active) {
+    return (
+      <Tooltip label="Linija je aktivna, ali nema nijednu vožnju.">
+        <StatusBadge size="xs" status="warning">
+          bez vožnji
+        </StatusBadge>
+      </Tooltip>
+    )
+  }
   if (!from || !to) {
     return (
       <Text size="sm" c="dimmed">

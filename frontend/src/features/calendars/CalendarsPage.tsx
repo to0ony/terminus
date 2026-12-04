@@ -1,9 +1,11 @@
 import {
+  Alert,
   Anchor,
   Box,
   Button,
   Card,
   Group,
+  List,
   Paper,
   SimpleGrid,
   Stack,
@@ -13,7 +15,7 @@ import {
   Title,
 } from '@mantine/core'
 import { useDebouncedValue, useDisclosure } from '@mantine/hooks'
-import { IconCalendarEvent, IconPlus, IconSearch } from '@tabler/icons-react'
+import { IconAlertTriangle, IconCalendarEvent, IconPlus, IconSearch } from '@tabler/icons-react'
 import { useState } from 'react'
 import { Link, useNavigate } from 'react-router'
 import { TableSkeleton } from '@/components/Skeletons'
@@ -25,6 +27,8 @@ import { formatDate, formatNumber } from '@/lib/format'
 import { useCalendars } from './queries'
 import { WeekdayBadges } from './WeekdayBadges'
 import { EmptyState } from '@/components/EmptyState'
+import { seasonWarnings } from '@/features/seasons/seasonWarnings'
+import { todayIso } from '@/features/schedule/dayTypes'
 
 /**
  * Sezone voznog reda (tipovi dana, praznici, iznimke) i ostali kalendari,
@@ -33,6 +37,7 @@ import { EmptyState } from '@/components/EmptyState'
 export function CalendarsPage() {
   const seasons = useSeasons()
   const [newOpened, newSeason] = useDisclosure(false)
+  const warnings = seasons.data ? seasonWarnings(seasons.data, todayIso()) : []
 
   return (
     <Stack gap="lg">
@@ -42,6 +47,21 @@ export function CalendarsPage() {
           Nova sezona
         </Button>
       </Group>
+
+      {warnings.length > 0 && (
+        <Alert
+          color="orange"
+          variant="light"
+          icon={<IconAlertTriangle />}
+          title="Provjeri slijed sezona"
+        >
+          <List size="sm" spacing={4}>
+            {warnings.map((w) => (
+              <List.Item key={w.text}>{w.text}</List.Item>
+            ))}
+          </List>
+        </Alert>
+      )}
 
       <Stack gap="sm">
         <div>

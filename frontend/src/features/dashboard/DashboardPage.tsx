@@ -42,6 +42,8 @@ import { formatDate, formatNumber } from '@/lib/format'
 import { type ServiceOverview, useServiceOverview } from './queries'
 import { expiryWarningDays, validity } from './validity'
 import { showError } from '@/lib/notify'
+import { useSeasons } from '@/features/seasons/queries'
+import { seasonWarnings } from '@/features/seasons/seasonWarnings'
 
 /** Koliko problema GTFS-a se vidi na pregledu; ostali su na stranici GTFS. */
 const shownProblems = 5
@@ -67,6 +69,9 @@ function Health() {
   const overview = useServiceOverview()
   // Linije kojima prvima istječe vozni red; dovoljno je prvih nekoliko.
   const routes = useRouteTable({ SortBy: 'ValidTo', IsActive: true, HasTrips: true, PageSize: 5 })
+  // Aktivne linije bez ijedne vožnje; dovoljan je broj.
+  const idle = useRouteTable({ IsActive: true, HasTrips: false, PageSize: 1 })
+  const seasons = useSeasons()
 
   if (check.isError) {
     return <QueryError error={check.error} onRetry={() => void check.refetch()} />
@@ -85,7 +90,16 @@ function Health() {
     (row) => row.validTo && dayjs(row.validTo).diff(today, 'day') < expiryWarningDays,
   )
 
-  if (problems.length === 0 && status.state === 'valid' && ending.length === 0) {
+  const seasonIssues = seasons.data ? seasonWarnings(seasons.data, overview.data.date) : []
+  const idleCount = idle.data?.totalCount ?? 0
+
+  if (
+    problems.length === 0 &&
+    status.state === 'valid' &&
+    ending.length === 0 &&
+    seasonIssues.length === 0 &&
+    idleCount === 0
+  ) {
     return (
       <Paper withBorder p="sm" px="md">
         <Group gap="sm" wrap="nowrap">
@@ -134,6 +148,34 @@ function Health() {
       )}
       {status.state === 'valid' && ending.length > 0 && (
         <EndingRoutes rows={ending} today={today} />
+      )}
+      {seasonIssues.length > 0 && (
+        <Issue color="yellow" title="Provjeri slijed sezona">
+          <List size="sm" spacing={4}>
+            {seasonIssues.map((w) => (
+              <List.Item key={w.text}>{w.text}</List.Item>
+            ))}
+          </List>
+          <Anchor component={Link} to="/calendars" size="sm" mt={6} display="inline-block">
+            Kalendari
+          </Anchor>
+        </Issue>
+      )}
+      {idleCount > 0 && (
+        <Issue color="yellow" title="Aktivne linije bez vožnji">
+          <Text size="sm">
+            {idleText(idleCount)} nijednu vožnju. Dodaj vožnje ili deaktiviraj liniju.
+          </Text>
+          <Anchor
+            component={Link}
+            to="/routes?active=true&trips=false"
+            size="sm"
+            mt={6}
+            display="inline-block"
+          >
+            Prikaži te linije
+          </Anchor>
+        </Issue>
       )}
     </Stack>
   )
@@ -365,4 +407,17 @@ function daysText(days: number) {
   const last = days % 10
   const unit = last === 1 && lastTwo !== 11 ? 'dan' : 'dana'
   return `${formatNumber(days)} ${unit}`
+}
+
+/** "1 aktivna linija nema", "3 aktivne linije nemaju", "5 aktivnih linija nema". */
+function idleText(count: number): string {
+  const rem10 = count % 10
+  const rem100 = count % 100
+  const n = formatNumber(count)
+  if (rem10 === 1 && rem100 !== 11) {
+    return `${n} aktivna linija nema`
+  }
+  return rem10 >= 2 && rem10 <= 4 && (rem100 < 12 || rem100 > 14)
+    ? `${n} aktivne linije nemaju`
+    : `${n} aktivnih linija nema`
 }

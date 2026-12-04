@@ -80,7 +80,9 @@ export function routeColumns(showAgency: boolean): DataColumn<RouteTableRow>[] {
       header: 'Vrijedi',
       sortKey: 'ValidTo',
       mobile: 'meta',
-      cell: ({ validFrom, validTo }) => <Validity from={validFrom} to={validTo} />,
+      cell: ({ route, validFrom, validTo }) => (
+        <Validity from={validFrom} to={validTo} active={route.isActive} />
+      ),
     },
     {
       id: 'status',

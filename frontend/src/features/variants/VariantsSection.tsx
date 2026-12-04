@@ -35,6 +35,7 @@ import {
 } from './queries'
 import { duration } from './variantMath'
 import { deferDelete } from '@/lib/undo'
+import { StatusBadge } from '@/components/StatusBadge'
 
 function directionTitle(direction: number | null) {
   return direction === 0 ? 'Polazni smjer' : direction === 1 ? 'Povratni smjer' : 'Bez smjera'
@@ -236,7 +237,9 @@ export function VariantsSection({ routeId, hasTrips }: VariantsSectionProps) {
                           {variant.headsign ? `→ ${variant.headsign}` : '—'}
                         </Text>
                       </Table.Td>
-                      <Table.Td>{variant.stops.length}</Table.Td>
+                      <Table.Td>
+                        <InactiveStops variant={variant} />
+                      </Table.Td>
                       <Table.Td>{Math.round(duration(variant) / 60)} min</Table.Td>
                       <Table.Td>{formatNumber(variant.tripCount)}</Table.Td>
                       <Table.Td>
@@ -297,4 +300,35 @@ export function VariantsSection({ routeId, hasTrips }: VariantsSectionProps) {
       </Stack>
     </Paper>
   )
+}
+
+/** Broj stanica; neaktivne (vožnje ih preskaču) kao upozorenje s nazivima. */
+function InactiveStops({ variant }: { variant: { stops: { name: string; isActive: boolean }[] } }) {
+  const inactive = variant.stops.filter((s) => !s.isActive)
+  return (
+    <Group gap={6} wrap="nowrap">
+      <span>{variant.stops.length}</span>
+      {inactive.length > 0 && (
+        <Tooltip
+          label={`Vožnje preskaču: ${inactive.map((s) => s.name).join(', ')}`}
+          multiline
+          maw={320}
+        >
+          <StatusBadge size="xs" status="warning">
+            {inactive.length} {inactiveWord(inactive.length)}
+          </StatusBadge>
+        </Tooltip>
+      )}
+    </Group>
+  )
+}
+
+/** "1 neaktivna", "2 neaktivne", "5 neaktivnih". */
+function inactiveWord(count: number): string {
+  const rem10 = count % 10
+  const rem100 = count % 100
+  if (rem10 === 1 && rem100 !== 11) {
+    return 'neaktivna'
+  }
+  return rem10 >= 2 && rem10 <= 4 && (rem100 < 12 || rem100 > 14) ? 'neaktivne' : 'neaktivnih'
 }
