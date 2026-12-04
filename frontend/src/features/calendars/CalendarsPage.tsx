@@ -13,7 +13,7 @@ import {
   Title,
 } from '@mantine/core'
 import { useDebouncedValue, useDisclosure } from '@mantine/hooks'
-import { IconPlus, IconSearch } from '@tabler/icons-react'
+import { IconCalendarEvent, IconPlus, IconSearch } from '@tabler/icons-react'
 import { useState } from 'react'
 import { Link, useNavigate } from 'react-router'
 import { TableSkeleton } from '@/components/Skeletons'
@@ -24,6 +24,7 @@ import { dayTypeColor, weekdayLabel } from '@/features/seasons/seasonDays'
 import { formatDate, formatNumber } from '@/lib/format'
 import { useCalendars } from './queries'
 import { WeekdayBadges } from './WeekdayBadges'
+import { EmptyState } from '@/components/EmptyState'
 
 /**
  * Sezone voznog reda (tipovi dana, praznici, iznimke) i ostali kalendari,
@@ -54,17 +55,17 @@ export function CalendarsPage() {
         ) : seasons.isError ? (
           <QueryError error={seasons.error} onRetry={() => void seasons.refetch()} />
         ) : seasons.data.length === 0 ? (
-          <Paper withBorder p="xl">
-            <Stack align="center" gap="sm">
-              <Text c="dimmed" ta="center">
-                Još nema sezona. Sezona određuje razdoblje voznog reda i dane u kojima vozi koji tip
-                dana; praznici se dodaju sami.
-              </Text>
+          <EmptyState
+            icon={<IconCalendarEvent size={22} />}
+            actions={
               <Button variant="light" leftSection={<IconPlus size={16} />} onClick={newSeason.open}>
                 Napravi prvu sezonu
               </Button>
-            </Stack>
-          </Paper>
+            }
+          >
+            Još nema sezona. Sezona određuje razdoblje voznog reda i dane u kojima vozi koji tip
+            dana; praznici se dodaju sami.
+          </EmptyState>
         ) : (
           <SimpleGrid cols={{ base: 1, sm: 2, lg: 3 }} spacing="md">
             {seasons.data.map((season) => (

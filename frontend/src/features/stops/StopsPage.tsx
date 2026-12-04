@@ -17,8 +17,11 @@ import {
   IconCircleCheck,
   IconCircleOff,
   IconFileTypePdf,
+  IconFileZip,
+  IconFilterOff,
   IconLayoutColumns,
   IconMap,
+  IconMapPin,
   IconMapPinPlus,
   IconSearch,
   IconTable,
@@ -28,7 +31,7 @@ import {
 import { modals } from '@mantine/modals'
 import { notifications } from '@mantine/notifications'
 import { useRef, useState } from 'react'
-import { useNavigate } from 'react-router'
+import { Link, useNavigate } from 'react-router'
 import { ApiError, errorMessage } from '@/api/errors'
 import { BulkBar } from '@/components/DataTable/BulkBar'
 import { ColumnsMenu } from '@/components/DataTable/ColumnsMenu'
@@ -56,6 +59,7 @@ import { stopColumns } from './stopColumns'
 import { StopPdfDialog } from './StopPdfDialog'
 import { type NewStop, StopDialog } from './StopDialog'
 import { StopsMap } from './StopsMap'
+import { EmptyState } from '@/components/EmptyState'
 
 type View = 'table' | 'split' | 'map'
 
@@ -280,20 +284,35 @@ export function StopsPage() {
       ) : stops.isError ? (
         <QueryError error={stops.error} onRetry={() => void stops.refetch()} />
       ) : stops.data.items.length === 0 ? (
-        <Paper withBorder p="xl">
-          <Stack align="center" gap="sm">
-            <Text c="dimmed" ta="center">
-              {filtered
-                ? 'Nijedna stanica ne odgovara filtrima.'
-                : 'Još nema stanica. Pronađi svoj grad tražilicom na karti, pa klikni „Nova stanica” ili uvezi GTFS feed.'}
-            </Text>
-            {filtered && (
+        filtered ? (
+          <EmptyState
+            icon={<IconFilterOff size={22} />}
+            actions={
               <Button variant="light" onClick={clearFilters}>
                 Očisti filtre
               </Button>
-            )}
-          </Stack>
-        </Paper>
+            }
+          >
+            Nijedna stanica ne odgovara filtrima.
+          </EmptyState>
+        ) : (
+          <EmptyState
+            icon={<IconMapPin size={22} />}
+            actions={
+              <Button
+                variant="default"
+                leftSection={<IconFileZip size={16} />}
+                component={Link}
+                to="/gtfs"
+              >
+                Uvezi GTFS
+              </Button>
+            }
+          >
+            Još nema stanica. Pronađi svoj grad tražilicom na karti i klikni „Nova stanica”, ili
+            uvezi postojeći GTFS feed.
+          </EmptyState>
+        )
       ) : (
         <>
           <DataTable

@@ -1,4 +1,4 @@
-import { Button, Group, Menu, Paper, Select, Stack, Text, TextInput, Title } from '@mantine/core'
+import { Button, Group, Menu, Select, Stack, Text, TextInput, Title } from '@mantine/core'
 import { useDebouncedCallback, useDisclosure } from '@mantine/hooks'
 import { modals } from '@mantine/modals'
 import { notifications } from '@mantine/notifications'
@@ -7,7 +7,10 @@ import {
   IconCircleCheck,
   IconCircleOff,
   IconFileTypePdf,
+  IconFileZip,
+  IconFilterOff,
   IconPlus,
+  IconRoute,
   IconSearch,
   IconX,
 } from '@tabler/icons-react'
@@ -36,6 +39,8 @@ import { RoutesPdfDialog } from './RoutesPdfDialog'
 import { routeLabel } from './routeLabel'
 import { routeTypeOptions } from './routeTypes'
 import { showError } from '@/lib/notify'
+import { EmptyState } from '@/components/EmptyState'
+import { Link } from 'react-router'
 
 const yesNo = (yes: string, no: string) => [
   { value: 'true', label: yes },
@@ -240,20 +245,43 @@ export function RoutesPage() {
       ) : routes.isError ? (
         <QueryError error={routes.error} onRetry={() => void routes.refetch()} />
       ) : routes.data.items.length === 0 ? (
-        <Paper withBorder p="xl">
-          <Stack align="center" gap="sm">
-            <Text c="dimmed" ta="center">
-              {filtered
-                ? 'Nijedna linija ne odgovara filtrima.'
-                : 'Još nema linija. Dodaj prvu ili uvezi GTFS feed na stranici GTFS uvoz i izvoz.'}
-            </Text>
-            {filtered && (
+        filtered ? (
+          <EmptyState
+            icon={<IconFilterOff size={22} />}
+            actions={
               <Button variant="light" onClick={clearFilters}>
                 Očisti filtre
               </Button>
-            )}
-          </Stack>
-        </Paper>
+            }
+          >
+            Nijedna linija ne odgovara filtrima.
+          </EmptyState>
+        ) : (
+          <EmptyState
+            icon={<IconRoute size={22} />}
+            actions={
+              <>
+                <Button
+                  variant="light"
+                  leftSection={<IconPlus size={16} />}
+                  onClick={newRoute.open}
+                >
+                  Nova linija
+                </Button>
+                <Button
+                  variant="default"
+                  leftSection={<IconFileZip size={16} />}
+                  component={Link}
+                  to="/gtfs"
+                >
+                  Uvezi GTFS
+                </Button>
+              </>
+            }
+          >
+            Još nema linija. Dodaj prvu ručno ili uvezi postojeći GTFS feed.
+          </EmptyState>
+        )
       ) : (
         <>
           <DataTable
