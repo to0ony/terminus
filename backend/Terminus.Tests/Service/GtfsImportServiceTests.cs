@@ -60,14 +60,14 @@ public class GtfsImportServiceTests
     [Fact]
     public async Task PreviewAsync_ValidFeed_ReportsCountsWithoutWriting()
     {
-        _setup.Counts = new TimetableCounts(1, 10, 2, 50, 3);
+        _setup.Counts = new TimetableCounts(1, 10, 2, 50, 3, Alerts: 4);
 
         var report = await Service.PreviewAsync(Zip(_files), Ct);
 
         Assert.True(report.CanImport, Describe(report));
         Assert.False(report.Imported);
         Assert.Equal(new GtfsImportCounts(1, 4, 1, 1, 0, 1, 3, 0, 0, 0, 0, false, 0, 1), report.Counts);
-        Assert.Equal(new TimetableCounts(1, 10, 2, 50, 3), report.Existing);
+        Assert.Equal(new TimetableCounts(1, 10, 2, 50, 3, Alerts: 4), report.Existing);
         Assert.Null(_repository.Feed);
         Assert.Null(_settings.Settings?.SetupCompletedAt);
     }

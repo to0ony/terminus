@@ -24,12 +24,19 @@ public static class PublicApi
     public const string SettingsCachePolicy = "public-settings";
     public const string FeedCachePolicy = "public-feed";
     public const string MapCachePolicy = "public-map";
+    public const string AlertsCachePolicy = "public-alerts";
+
+    /// <summary>CORS za javne podatke koje čitaju drugi sajtovi (npr. obavijesti).</summary>
+    public const string CorsPolicy = "public-any-origin";
 
     /// <summary>Oznaka odgovora koji ovise o voznom redu; briše se nakon uvoza GTFS-a.</summary>
     public const string TimetableTag = "timetable";
 
     /// <summary>Oznaka odgovora koji ovise o postavkama; briše se nakon njihove promjene.</summary>
     public const string SettingsTag = "settings";
+
+    /// <summary>Oznaka odgovora s obavijestima; briše se nakon svake njihove promjene.</summary>
+    public const string AlertsTag = "alerts";
 
     public static IServiceCollection AddPublicApi(this IServiceCollection services, IConfiguration configuration)
     {
@@ -44,6 +51,11 @@ public static class PublicApi
 
             limiter.OnRejected = WriteTooManyRequestsAsync;
         });
+
+        // Samo čitanje, bez kolačića: tuđi sajt ne može ništa promijeniti ni vidjeti tuđu prijavu.
+        services.AddCors(cors => cors.AddPolicy(CorsPolicy, policy => policy
+            .AllowAnyOrigin()
+            .WithMethods("GET")));
 
         services.AddOutputCache(cache =>
         {
@@ -66,6 +78,13 @@ public static class PublicApi
                 .Expire(TimeSpan.FromMinutes(5))
                 .SetVaryByQuery("*")
                 .Tag(SettingsTag, TimetableTag));
+
+            // Obavijesti: potrošači feed dohvaćaju svakih 30-60 s. Promjena obavijesti
+            // briše cache odmah, a kratko trajanje pokriva početak i kraj razdoblja.
+            cache.AddPolicy(AlertsCachePolicy, policy => policy
+                .Expire(TimeSpan.FromSeconds(30))
+                .SetVaryByQuery("*")
+                .Tag(AlertsTag, SettingsTag, TimetableTag));
 
             // Uključenost feeda je u postavkama.
             cache.AddPolicy(FeedCachePolicy, policy => policy

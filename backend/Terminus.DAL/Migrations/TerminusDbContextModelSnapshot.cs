@@ -876,6 +876,207 @@ namespace Terminus.DAL.Migrations
                         });
                 });
 
+            modelBuilder.Entity("Terminus.DAL.Entities.ServiceAlert", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid")
+                        .HasColumnName("id")
+                        .HasDefaultValueSql("gen_random_uuid()");
+
+                    b.Property<short>("Cause")
+                        .HasColumnType("smallint")
+                        .HasColumnName("cause");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("created_at")
+                        .HasDefaultValueSql("now()");
+
+                    b.Property<short>("Effect")
+                        .HasColumnType("smallint")
+                        .HasColumnName("effect");
+
+                    b.Property<DateTime?>("PublishedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("published_at");
+
+                    b.Property<string>("PublishedBy")
+                        .HasColumnType("text")
+                        .HasColumnName("published_by");
+
+                    b.Property<short>("Severity")
+                        .HasColumnType("smallint")
+                        .HasColumnName("severity");
+
+                    b.Property<short>("Status")
+                        .HasColumnType("smallint")
+                        .HasColumnName("status");
+
+                    b.Property<DateTime>("UpdatedAt")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("updated_at")
+                        .HasDefaultValueSql("now()");
+
+                    b.HasKey("Id")
+                        .HasName("pk_service_alerts");
+
+                    b.HasIndex("Status")
+                        .HasDatabaseName("ix_service_alerts_status");
+
+                    b.ToTable("service_alerts", null, t =>
+                        {
+                            t.HasCheckConstraint("ck_service_alerts_cause", "cause BETWEEN 1 AND 13");
+
+                            t.HasCheckConstraint("ck_service_alerts_effect", "effect BETWEEN 1 AND 11");
+
+                            t.HasCheckConstraint("ck_service_alerts_severity", "severity BETWEEN 1 AND 4");
+
+                            t.HasCheckConstraint("ck_service_alerts_status", "status IN (0, 1)");
+                        });
+                });
+
+            modelBuilder.Entity("Terminus.DAL.Entities.ServiceAlertEntity", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid")
+                        .HasColumnName("id")
+                        .HasDefaultValueSql("gen_random_uuid()");
+
+                    b.Property<Guid?>("AgencyId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("agency_id");
+
+                    b.Property<Guid>("AlertId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("alert_id");
+
+                    b.Property<short?>("DirectionId")
+                        .HasColumnType("smallint")
+                        .HasColumnName("direction_id");
+
+                    b.Property<Guid?>("RouteId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("route_id");
+
+                    b.Property<short?>("RouteType")
+                        .HasColumnType("smallint")
+                        .HasColumnName("route_type");
+
+                    b.Property<int>("Sequence")
+                        .HasColumnType("integer")
+                        .HasColumnName("sequence");
+
+                    b.Property<Guid?>("StopId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("stop_id");
+
+                    b.HasKey("Id")
+                        .HasName("pk_service_alert_entities");
+
+                    b.HasIndex("AgencyId")
+                        .HasDatabaseName("ix_service_alert_entities_agency_id");
+
+                    b.HasIndex("RouteId")
+                        .HasDatabaseName("ix_service_alert_entities_route_id");
+
+                    b.HasIndex("StopId")
+                        .HasDatabaseName("ix_service_alert_entities_stop_id");
+
+                    b.HasIndex("AlertId", "Sequence")
+                        .IsUnique()
+                        .HasDatabaseName("uq_service_alert_entities_alert_sequence");
+
+                    b.ToTable("service_alert_entities", null, t =>
+                        {
+                            t.HasCheckConstraint("ck_service_alert_entities_any", "num_nonnulls(agency_id, route_id, route_type, stop_id) > 0");
+
+                            t.HasCheckConstraint("ck_service_alert_entities_direction", "direction_id IS NULL OR (direction_id IN (0, 1) AND route_id IS NOT NULL)");
+                        });
+                });
+
+            modelBuilder.Entity("Terminus.DAL.Entities.ServiceAlertPeriod", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid")
+                        .HasColumnName("id")
+                        .HasDefaultValueSql("gen_random_uuid()");
+
+                    b.Property<Guid>("AlertId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("alert_id");
+
+                    b.Property<DateTime?>("EndsAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("ends_at");
+
+                    b.Property<DateTime>("StartsAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("starts_at");
+
+                    b.HasKey("Id")
+                        .HasName("pk_service_alert_periods");
+
+                    b.HasIndex("AlertId")
+                        .HasDatabaseName("ix_service_alert_periods_alert_id");
+
+                    b.ToTable("service_alert_periods", null, t =>
+                        {
+                            t.HasCheckConstraint("ck_service_alert_periods_range", "ends_at IS NULL OR ends_at > starts_at");
+                        });
+                });
+
+            modelBuilder.Entity("Terminus.DAL.Entities.ServiceAlertText", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid")
+                        .HasColumnName("id")
+                        .HasDefaultValueSql("gen_random_uuid()");
+
+                    b.Property<Guid>("AlertId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("alert_id");
+
+                    b.Property<string>("Description")
+                        .HasColumnType("text")
+                        .HasColumnName("description");
+
+                    b.Property<string>("Header")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("header");
+
+                    b.Property<string>("Language")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("language");
+
+                    b.Property<int>("Sequence")
+                        .HasColumnType("integer")
+                        .HasColumnName("sequence");
+
+                    b.Property<string>("Url")
+                        .HasColumnType("text")
+                        .HasColumnName("url");
+
+                    b.HasKey("Id")
+                        .HasName("pk_service_alert_texts");
+
+                    b.HasIndex("AlertId", "Language")
+                        .IsUnique()
+                        .HasDatabaseName("uq_service_alert_texts_alert_language");
+
+                    b.ToTable("service_alert_texts", null, t =>
+                        {
+                            t.HasCheckConstraint("ck_service_alert_texts_header", "header <> ''");
+                        });
+                });
+
             modelBuilder.Entity("Terminus.DAL.Entities.ServiceCalendar", b =>
                 {
                     b.Property<Guid>("Id")
@@ -1576,6 +1777,66 @@ namespace Terminus.DAL.Migrations
                     b.Navigation("Season");
                 });
 
+            modelBuilder.Entity("Terminus.DAL.Entities.ServiceAlertEntity", b =>
+                {
+                    b.HasOne("Terminus.DAL.Entities.Agency", "Agency")
+                        .WithMany()
+                        .HasForeignKey("AgencyId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .HasConstraintName("fk_service_alert_entities_agencies_agency_id");
+
+                    b.HasOne("Terminus.DAL.Entities.ServiceAlert", "Alert")
+                        .WithMany("Entities")
+                        .HasForeignKey("AlertId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired()
+                        .HasConstraintName("fk_service_alert_entities_service_alerts_alert_id");
+
+                    b.HasOne("Terminus.DAL.Entities.Route", "Route")
+                        .WithMany()
+                        .HasForeignKey("RouteId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .HasConstraintName("fk_service_alert_entities_routes_route_id");
+
+                    b.HasOne("Terminus.DAL.Entities.Stop", "Stop")
+                        .WithMany()
+                        .HasForeignKey("StopId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .HasConstraintName("fk_service_alert_entities_stops_stop_id");
+
+                    b.Navigation("Agency");
+
+                    b.Navigation("Alert");
+
+                    b.Navigation("Route");
+
+                    b.Navigation("Stop");
+                });
+
+            modelBuilder.Entity("Terminus.DAL.Entities.ServiceAlertPeriod", b =>
+                {
+                    b.HasOne("Terminus.DAL.Entities.ServiceAlert", "Alert")
+                        .WithMany("Periods")
+                        .HasForeignKey("AlertId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired()
+                        .HasConstraintName("fk_service_alert_periods_service_alerts_alert_id");
+
+                    b.Navigation("Alert");
+                });
+
+            modelBuilder.Entity("Terminus.DAL.Entities.ServiceAlertText", b =>
+                {
+                    b.HasOne("Terminus.DAL.Entities.ServiceAlert", "Alert")
+                        .WithMany("Texts")
+                        .HasForeignKey("AlertId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired()
+                        .HasConstraintName("fk_service_alert_texts_service_alerts_alert_id");
+
+                    b.Navigation("Alert");
+                });
+
             modelBuilder.Entity("Terminus.DAL.Entities.ServiceCalendar", b =>
                 {
                     b.HasOne("Terminus.DAL.Entities.TimetableSeason", "Season")
@@ -1701,6 +1962,15 @@ namespace Terminus.DAL.Migrations
                     b.Navigation("Stops");
 
                     b.Navigation("Trips");
+                });
+
+            modelBuilder.Entity("Terminus.DAL.Entities.ServiceAlert", b =>
+                {
+                    b.Navigation("Entities");
+
+                    b.Navigation("Periods");
+
+                    b.Navigation("Texts");
                 });
 
             modelBuilder.Entity("Terminus.DAL.Entities.ServiceCalendar", b =>

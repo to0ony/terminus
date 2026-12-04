@@ -48,18 +48,21 @@ public record SettingsResponse(
 /// <param name="LogoUrl">Adresa loga ili null ako nije postavljen.</param>
 /// <param name="GtfsUrl">Adresa javnog GTFS feeda ili null ako nije objavljen.</param>
 /// <param name="MapEnabled">Je li karta uživo javno objavljena.</param>
+/// <param name="AlertsFeedUrl">Adresa GTFS-RT feeda obavijesti ili null ako GTFS feed nije objavljen.</param>
 public record PublicSettingsResponse(
     string? DisplayName,
     string? PrimaryColor,
     string? PrimaryTextColor,
     string? LogoUrl,
     string? GtfsUrl,
-    bool MapEnabled);
+    bool MapEnabled,
+    string? AlertsFeedUrl);
 
 public static class SettingsMappings
 {
     public const string PublicLogoPath = "/api/public/settings/logo";
     public const string PublicGtfsPath = "/api/public/gtfs";
+    public const string PublicAlertsFeedPath = "/api/public/gtfs-rt/alerts";
 
     public static ISettingsModel ToModel(this SettingsRequest request) => new SettingsModel
     {
@@ -90,7 +93,8 @@ public static class SettingsMappings
         settings.PrimaryTextColor,
         LogoUrl(settings.LogoUpdatedAt),
         settings.PublicGtfsEnabled ? PublicGtfsPath : null,
-        settings.PublicMapEnabled);
+        settings.PublicMapEnabled,
+        settings.PublicGtfsEnabled ? PublicAlertsFeedPath : null);
 
     /// <summary>Verzija u adresi mijenja se s logom, pa ga preglednik smije dugo čuvati.</summary>
     private static string? LogoUrl(DateTime? updatedAt) =>

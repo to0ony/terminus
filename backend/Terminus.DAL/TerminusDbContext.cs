@@ -30,6 +30,10 @@ public class TerminusDbContext(DbContextOptions<TerminusDbContext> options)
     public DbSet<FareRule> FareRules => Set<FareRule>();
     public DbSet<FeedInfo> FeedInfo => Set<FeedInfo>();
     public DbSet<InstanceSettings> Settings => Set<InstanceSettings>();
+    public DbSet<ServiceAlert> ServiceAlerts => Set<ServiceAlert>();
+    public DbSet<ServiceAlertText> ServiceAlertTexts => Set<ServiceAlertText>();
+    public DbSet<ServiceAlertPeriod> ServiceAlertPeriods => Set<ServiceAlertPeriod>();
+    public DbSet<ServiceAlertEntity> ServiceAlertEntities => Set<ServiceAlertEntity>();
     public DbSet<DataProtectionKey> DataProtectionKeys => Set<DataProtectionKey>();
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)

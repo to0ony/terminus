@@ -124,6 +124,7 @@ builder.Services.AddScoped<IGtfsImportRepository, GtfsImportRepository>();
 builder.Services.AddScoped<ISeasonRepository, SeasonRepository>();
 builder.Services.AddScoped<IScheduleRepository, ScheduleRepository>();
 builder.Services.AddScoped<IRouteVariantRepository, RouteVariantRepository>();
+builder.Services.AddScoped<IServiceAlertRepository, ServiceAlertRepository>();
 
 // Servisi
 builder.Services.AddScoped<IAgencyService, AgencyService>();
@@ -154,6 +155,7 @@ builder.Services.AddScoped<IGtfsImportService, GtfsImportService>();
 builder.Services.AddScoped<ISeasonService, SeasonService>();
 builder.Services.AddScoped<IScheduleService, ScheduleService>();
 builder.Services.AddScoped<IRouteVariantService, RouteVariantService>();
+builder.Services.AddScoped<IServiceAlertService, ServiceAlertService>();
 
 // Državni praznici za sezone voznog reda.
 builder.Services.AddMemoryCache();
@@ -179,6 +181,9 @@ if (app.Environment.IsDevelopment())
 }
 
 app.UseHttpsRedirection();
+
+// Prije prijave, da odgovor na CORS preflight ne traži prijavu.
+app.UseCors();
 
 app.UseAuthentication();
 app.UseAuthorization();

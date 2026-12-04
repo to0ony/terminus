@@ -10,10 +10,19 @@
 
   <ItemGroup>
     <PackageReference Include="ClosedXML" Version="0.105.1" />
+    <PackageReference Include="Google.Protobuf" Version="3.36.2" />
+    <PackageReference Include="Grpc.Tools" Version="2.86.0">
+      <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
+      <PrivateAssets>all</PrivateAssets>
+    </PackageReference>
     <PackageReference Include="QRCoder" Version="1.8.1" />
     <PackageReference Include="QuestPDF" Version="2026.9.1" />
   </ItemGroup>
 
+  <ItemGroup>
+    <!-- Službena GTFS Realtime shema (github.com/google/transit, Apache 2.0); klase se generiraju pri buildu. -->
+    <Protobuf Include="Gtfs\Realtime\gtfs-realtime.proto" GrpcServices="None" Access="Internal" />
+  </ItemGroup>
   <ItemGroup>
     <InternalsVisibleTo Include="Terminus.Tests" />
   </ItemGroup>

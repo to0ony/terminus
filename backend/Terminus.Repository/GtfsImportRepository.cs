@@ -18,9 +18,12 @@ public class GtfsImportRepository(TerminusDbContext context) : IGtfsImportReposi
 {
     private static readonly TimeSpan CopyTimeout = TimeSpan.FromMinutes(10);
 
-    /// <summary>Sve tablice voznog reda; korisnici i postavke instance ostaju.</summary>
+    /// <summary>
+    /// Sve tablice voznog reda i obavijesti za putnike (uvoz je novi početak);
+    /// korisnici i postavke instance ostaju.
+    /// </summary>
     private const string TruncateSql =
-        "TRUNCATE TABLE stop_times, trips, route_variant_stops, route_variants, fare_rules, fares, shape_points, shapes, " +
+        "TRUNCATE TABLE service_alert_entities, service_alert_periods, service_alert_texts, service_alerts, stop_times, trips, route_variant_stops, route_variants, fare_rules, fares, shape_points, shapes, " +
         "calendar_dates, season_periods, season_days, service_calendars, timetable_seasons, routes, stops, agencies, feed_info";
 
     public async Task ReplaceAllAsync(GtfsFeedData feed, IReadOnlyList<IRouteVariantModel> variants, CancellationToken cancellationToken = default)

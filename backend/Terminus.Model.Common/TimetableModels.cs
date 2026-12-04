@@ -14,7 +14,8 @@ public sealed record TripSummary(
     string? LastStopName);
 
 /// <summary>Koliko podataka voznog reda instanca ima.</summary>
-public sealed record TimetableCounts(int Agencies, int Stops, int Routes, int Trips, int Seasons);
+/// <param name="Alerts">Obavijesti za putnike; uvoz ih briše s voznim redom.</param>
+public sealed record TimetableCounts(int Agencies, int Stops, int Routes, int Trips, int Seasons, int Alerts = 0);
 
 /// <summary>Pravokutno područje karte (WGS84), rubovi uključeni.</summary>
 public sealed record GeoBounds(double MinLatitude, double MinLongitude, double MaxLatitude, double MaxLongitude);
