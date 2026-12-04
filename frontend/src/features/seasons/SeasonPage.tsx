@@ -27,7 +27,7 @@ import { DayTypesDialog } from './DayTypesDialog'
 import { CopySeasonDialog } from './CopySeasonDialog'
 import { EditSeasonDialog } from './EditSeasonDialog'
 import { type Season, useDeleteSeason, useSeason } from './queries'
-import { SeasonMonths } from './SeasonMonths'
+import { SeasonLegend, SeasonMonths } from './SeasonMonths'
 import { SeasonPeriods } from './SeasonPeriods'
 import { dayModeLabel, dayTypeColor, weekdayLabel, weekdayOf, weekdays } from './seasonDays'
 
@@ -145,10 +145,12 @@ export function SeasonPage() {
       <Grid gap="md">
         <Grid.Col span={{ base: 12, lg: 9 }}>
           <Stack gap="xs">
-            <Text size="sm" c="dimmed">
-              Klikni na dan da promijeniš kako vozi. ★ praznik · uokviren dan je ručna iznimka ·
-              prekriženo ne vozi.
-            </Text>
+            <Group justify="space-between" gap="xs">
+              <Text size="sm" c="dimmed">
+                Klikni na dan da promijeniš kako vozi.
+              </Text>
+              <SeasonLegend />
+            </Group>
             <SeasonMonths season={data} onDayClick={setSelectedDate} />
           </Stack>
         </Grid.Col>
@@ -197,8 +199,8 @@ function Exceptions({ season, onSelect }: { season: Season; onSelect: (date: str
                 className="mantine-focus-auto"
               >
                 <Group gap={8} wrap="nowrap" align="flex-start">
-                  <Text size="sm" w={16} c={day.source === 'Holiday' ? 'yellow' : 'dimmed'}>
-                    {day.source === 'Holiday' ? '★' : '•'}
+                  <Text size="sm" w={16} c="dimmed" ta="center">
+                    {day.source === 'Holiday' ? '★' : '●'}
                   </Text>
                   <div style={{ minWidth: 0 }}>
                     <Text size="sm">
@@ -240,11 +242,10 @@ function shortDate(date: string): string {
   return `${weekday} ${Number(date.slice(8))}. ${Number(date.slice(5, 7))}.`
 }
 
-/** Kao dan u kalendaru: svijetla boja tipa dana. */
+/** Boja tipa dana, kao crta redovnog dana i puna boja iznimke u kalendaru. */
 function swatch(color: string) {
   return {
     borderRadius: 4,
-    background: `var(--mantine-color-${color}-light)`,
-    border: `2px solid var(--mantine-color-${color}-filled)`,
+    background: `var(--mantine-color-${color}-filled)`,
   }
 }

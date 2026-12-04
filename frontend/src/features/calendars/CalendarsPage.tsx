@@ -110,10 +110,24 @@ function SeasonCard({ season }: { season: Season }) {
         ))}
       </Stack>
       <Text size="xs" c="dimmed" mt="sm">
-        {formatNumber(season.days.length)} iznimki
+        {exceptionsText(season.days.filter((d) => d.source !== 'Period').length)}
       </Text>
     </Card>
   )
+}
+
+/**
+ * Broj praznika i ručnih iznimki, kao na stranici sezone; dani razdoblja su u
+ * razdobljima. "1 iznimka", "2 iznimke", "5 iznimki".
+ */
+function exceptionsText(count: number): string {
+  const noun =
+    count % 10 === 1 && count % 100 !== 11
+      ? 'iznimka'
+      : [2, 3, 4].includes(count % 10) && ![12, 13, 14].includes(count % 100)
+        ? 'iznimke'
+        : 'iznimki'
+  return `${formatNumber(count)} ${noun}`
 }
 
 /** Kalendari izvan sezona, npr. uvezeni iz GTFS-a. */
