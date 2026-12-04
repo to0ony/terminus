@@ -1,6 +1,7 @@
 import type { ServiceCalendar } from '@/features/calendars/queries'
 import type { Season } from '@/features/seasons/queries'
 import { dayTypeColor } from '@/features/seasons/seasonDays'
+import { formatDate } from '@/lib/format'
 
 /** Tip dana koji se može odabrati na grafikonu. */
 export interface DayTypeOption {
@@ -137,4 +138,28 @@ export function counterpart(groups: DayTypeGroup[], option: DayTypeOption): DayT
 
 function normalize(name: string): string {
   return name.trim().toLocaleLowerCase('hr')
+}
+
+/** Kalendar koji ne postoji: raspored bez vožnji, samo s brojem vožnji po kalendaru. */
+export const noCalendar = '00000000-0000-0000-0000-000000000000'
+
+/** Status sezone kao značka: trenutna je u redu, buduća dolazi, istekla je prošla. */
+export const seasonStatus = {
+  current: 'ok',
+  upcoming: 'warning',
+  expired: 'neutral',
+  other: 'neutral',
+} as const
+
+/** "trenutna", "buduća · počinje 1. 1. 2027." … */
+export function seasonBadgeText(group: DayTypeGroup): string {
+  return group.status === 'upcoming' && group.startDate
+    ? `buduća · počinje ${formatDate(group.startDate)}`
+    : statusLabel[group.status]
+}
+
+/** Današnji datum (YYYY-MM-DD) u zoni preglednika. */
+export function todayIso(): string {
+  const now = new Date()
+  return `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`
 }

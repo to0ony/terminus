@@ -71,9 +71,14 @@ import { CopyDialog, TaktDialog } from './RepeatDialog'
 import { type Drawing, ScheduleChart } from './ScheduleChart'
 import { TripPanel } from './TripPanel'
 import { useScheduleEditor } from './useScheduleEditor'
+import { DayTypeLabel } from './DayTypeLabel'
 import {
   busiest,
   counterpart,
+  noCalendar,
+  seasonBadgeText,
+  seasonStatus,
+  todayIso,
   type DayTypeGroup,
   type DayTypeOption,
   dayTypeGroups,
@@ -84,16 +89,6 @@ import { routeLabel } from '@/features/routes/routeLabel'
 import { formatDate } from '@/lib/format'
 import { isCtrl, isTyping } from '@/lib/keyboard'
 import { StatusBadge } from '@/components/StatusBadge'
-
-const noCalendar = '00000000-0000-0000-0000-000000000000'
-
-/** Status sezone kao značka: trenutna je u redu, buduća dolazi, istekla je prošla. */
-const seasonStatus = {
-  current: 'ok',
-  upcoming: 'warning',
-  expired: 'neutral',
-  other: 'neutral',
-} as const
 
 /** Širina oznaka u zaglavlju, da kontrole stoje u stupcu. */
 const labelWidth = 72
@@ -258,9 +253,7 @@ export function SchedulePage() {
               />
               {group.status !== 'other' && (
                 <StatusBadge status={seasonStatus[group.status]} size="lg">
-                  {group.status === 'upcoming' && group.startDate
-                    ? `buduća · počinje ${formatDate(group.startDate)}`
-                    : statusLabel[group.status]}
+                  {seasonBadgeText(group)}
                 </StatusBadge>
               )}
             </Group>
@@ -999,28 +992,6 @@ function ScheduleEditor({
   )
 }
 
-/** Tip dana u segmentiranoj kontroli: točka u boji, naziv i broj vožnji. */
-function DayTypeLabel({ option }: { option: DayTypeOption }) {
-  return (
-    <Group gap={6} wrap="nowrap" opacity={option.count === 0 ? 0.6 : 1}>
-      <Box
-        w={8}
-        h={8}
-        style={{ borderRadius: '50%', background: `var(--mantine-color-${option.color}-filled)` }}
-      />
-      <span>{option.name}</span>
-      <Badge
-        size="xs"
-        variant="light"
-        color={option.count === 0 ? 'gray' : option.color}
-        circle={option.count < 10}
-      >
-        {option.count}
-      </Badge>
-    </Group>
-  )
-}
-
 /** Sezone u izborniku: aktualne gore, istekle u svojoj skupini. */
 function seasonData(groups: DayTypeGroup[]): ComboboxData {
   const item = (g: DayTypeGroup) => ({ value: g.id, label: g.name })
@@ -1059,10 +1030,4 @@ function tripsText(count: number): string {
         ? 'vožnje'
         : 'vožnji'
   return `${count} ${word}`
-}
-
-/** Današnji datum (YYYY-MM-DD) u zoni preglednika. */
-function todayIso(): string {
-  const now = new Date()
-  return `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`
 }

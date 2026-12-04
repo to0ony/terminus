@@ -49,6 +49,7 @@ import { TimetableGrid } from './TimetableGrid'
 import { routeLabel } from './routeLabel'
 import { showError } from '@/lib/notify'
 import { StatusBadge } from '@/components/StatusBadge'
+import { ScheduleShortcuts } from '@/features/schedule/ScheduleShortcuts'
 
 /** Linija i njezin vozni red za odabrani dan i smjer (?date=YYYY-MM-DD&dir=0|1). */
 export function RouteDetailPage() {
@@ -201,6 +202,8 @@ export function RouteDetailPage() {
       />
 
       <VariantsSection routeId={routeId} hasTrips={(patterns.data?.length ?? 0) > 0} />
+
+      <ScheduleShortcuts routeId={routeId} direction={direction} />
 
       <Title order={3}>Vozni red po danu</Title>
 
