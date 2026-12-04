@@ -1,6 +1,14 @@
 import { describe, expect, it } from 'vitest'
 import type { DayType, Season } from './queries'
-import { dayMap, dayModeLabel, dayState, monthsOf, weekdayLabel } from './seasonDays'
+import {
+  dayMap,
+  dayModeLabel,
+  dayState,
+  isoWeek,
+  monthsOf,
+  monthWeeks,
+  weekdayLabel,
+} from './seasonDays'
 
 const none = {
   monday: false,
@@ -102,5 +110,33 @@ describe('dayModeLabel', () => {
   it('names the day type or the lack of service', () => {
     expect(dayModeLabel(season, season.days[0])).toBe('kao Nedjelja')
     expect(dayModeLabel(season, season.days[2])).toBe('ne vozi')
+  })
+})
+
+describe('isoWeek', () => {
+  it('numbers weeks across the turn of the year', () => {
+    expect(isoWeek('2025-12-29')).toBe(1)
+    expect(isoWeek('2026-01-04')).toBe(1)
+    expect(isoWeek('2026-01-05')).toBe(2)
+    expect(isoWeek('2026-12-31')).toBe(53)
+    expect(isoWeek('2027-01-03')).toBe(53)
+    expect(isoWeek('2027-01-04')).toBe(1)
+  })
+})
+
+describe('monthWeeks', () => {
+  it('starts weeks on Monday and leaves days of other months empty', () => {
+    const weeks = monthWeeks('2026-02-01')
+    expect(weeks).toHaveLength(5)
+    expect(weeks[0]).toEqual([null, null, null, null, null, null, '2026-02-01'])
+    expect(weeks[4]).toEqual([
+      '2026-02-23',
+      '2026-02-24',
+      '2026-02-25',
+      '2026-02-26',
+      '2026-02-27',
+      '2026-02-28',
+      null,
+    ])
   })
 })

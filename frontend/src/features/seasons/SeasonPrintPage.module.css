@@ -1,0 +1,226 @@
+/* Kalendar sezone za ispis: list A4 položeno; na zaslonu kao papir na sivoj podlozi. */
+.page {
+  min-height: 100vh;
+  padding: 16px 16px 32px;
+  background: #e4e7ea;
+  color: #000;
+}
+
+.bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 16px;
+  max-width: 297mm;
+  margin: 0 auto 12px;
+}
+
+.sheet {
+  box-sizing: border-box;
+  width: 297mm;
+  min-height: 210mm;
+  margin: 0 auto;
+  padding: 10mm;
+  background: #fff;
+  box-shadow: 0 2px 12px rgb(0 0 0 / 15%);
+  font-size: 8pt;
+  line-height: 1.25;
+  print-color-adjust: exact;
+  -webkit-print-color-adjust: exact;
+}
+
+.sheet * {
+  print-color-adjust: exact;
+  -webkit-print-color-adjust: exact;
+}
+
+.header {
+  display: flex;
+  align-items: center;
+  gap: 5mm;
+  padding-bottom: 3mm;
+  border-bottom: 0.6mm solid #263238;
+}
+
+.logo {
+  max-height: 11mm;
+  max-width: 45mm;
+  object-fit: contain;
+}
+
+.title {
+  margin: 0;
+  font-size: 17pt;
+  font-weight: 800;
+  line-height: 1.1;
+}
+
+.subtitle {
+  margin: 1mm 0 0;
+  color: #455a64;
+  font-size: 9pt;
+}
+
+.period {
+  margin-left: auto;
+  font-size: 10pt;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1.5mm 5mm;
+  align-items: center;
+  margin-top: 3mm;
+}
+
+.legendItem {
+  display: inline-flex;
+  align-items: center;
+  gap: 1.5mm;
+  white-space: nowrap;
+}
+
+.legendBreak {
+  flex-basis: 100%;
+  height: 0;
+}
+
+.swatch {
+  width: 3.5mm;
+  height: 3.5mm;
+  border-radius: 0.8mm;
+}
+
+.muted {
+  color: #5b6573;
+}
+
+.months {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 3mm 6mm;
+  margin-top: 3mm;
+}
+
+.month {
+  break-inside: avoid;
+}
+
+.monthTitle {
+  margin: 0 0 1mm;
+  font-size: 9pt;
+  font-weight: 700;
+  text-transform: capitalize;
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: 5mm repeat(7, 1fr);
+  gap: 0.6mm;
+  text-align: center;
+}
+
+.weekday {
+  color: #5b6573;
+  font-size: 6.5pt;
+}
+
+.week {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #90a4ae;
+  font-size: 6.5pt;
+}
+
+.day {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 4.3mm;
+  padding-bottom: 0.5mm;
+  box-sizing: border-box;
+  border-radius: 0.8mm;
+  font-size: 7.5pt;
+}
+
+.notes {
+  display: grid;
+  grid-template-columns: 1fr 3fr;
+  gap: 6mm;
+  margin-top: 3mm;
+  font-size: 7pt;
+  padding-top: 3mm;
+  border-top: 0.3mm solid #cfd8dc;
+}
+
+.notesTitle {
+  margin: 0 0 1mm;
+  font-size: 8.5pt;
+  font-weight: 700;
+}
+
+.list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.exceptions {
+  columns: 3;
+  column-gap: 6mm;
+}
+
+.list li {
+  display: flex;
+  gap: 1.5mm;
+  break-inside: avoid;
+  margin-bottom: 0.6mm;
+}
+
+.mark {
+  flex: 0 0 3mm;
+  color: #5b6573;
+  text-align: center;
+}
+
+.footer {
+  display: flex;
+  justify-content: space-between;
+  margin-top: 3mm;
+  color: #5b6573;
+  font-size: 7pt;
+}
+
+@page {
+  size: A4 landscape;
+  margin: 10mm;
+}
+
+@media print {
+  .page {
+    min-height: 0;
+    padding: 0;
+    background: #fff;
+  }
+
+  .bar {
+    display: none;
+  }
+
+  /* Obavijesti aplikacije ne idu na papir. */
+  :global(.mantine-Notifications-root) {
+    display: none;
+  }
+
+  .sheet {
+    width: auto;
+    min-height: 0;
+    padding: 0;
+    box-shadow: none;
+  }
+}

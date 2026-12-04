@@ -2,7 +2,8 @@ import { Box, Group, Paper, SimpleGrid, Text } from '@mantine/core'
 import { Month } from '@mantine/dates'
 import type { CSSProperties, ReactNode } from 'react'
 import type { Season } from './queries'
-import { type DayKind, dayMap, dayState, dayTypeColor, monthsOf } from './seasonDays'
+import { cellStyle, centered, marker, noServiceStyle } from './dayStyles'
+import { dayMap, dayState, dayTypeColor, monthsOf } from './seasonDays'
 
 const monthFormat = new Intl.DateTimeFormat('hr', {
   month: 'long',
@@ -123,44 +124,6 @@ export function SeasonLegend() {
   )
 }
 
-/**
- * Izgled dana koji vozi: redovni dan samo crtu u boji tipa dana, dan
- * razdoblja blagu boju, a praznik i ručna iznimka punu boju.
- */
-function cellStyle(kind: DayKind, color: string): CSSProperties {
-  switch (kind) {
-    case 'period':
-      return {
-        background: `var(--mantine-color-${color}-light)`,
-        color: `var(--mantine-color-${color}-light-color)`,
-      }
-    case 'holiday':
-    case 'manual':
-      return {
-        background: `var(--mantine-color-${color}-filled)`,
-        color: 'var(--mantine-color-white)',
-        fontWeight: 700,
-      }
-    default:
-      // Kratka ravna crta ispod broja.
-      return {
-        backgroundImage: `linear-gradient(var(--mantine-color-${color}-filled), var(--mantine-color-${color}-filled))`,
-        backgroundSize: '60% 3px',
-        backgroundPosition: 'center calc(100% - 3px)',
-        backgroundRepeat: 'no-repeat',
-      }
-  }
-}
-
-/** Dan bez vožnje: šrafiran i prekrižen, da se ne zamijeni s danom koji vozi. */
-const noServiceStyle: CSSProperties = {
-  background:
-    'repeating-linear-gradient(135deg, var(--mantine-color-red-light) 0 3px, transparent 3px 6px)',
-  color: 'var(--mantine-color-red-light-color)',
-  textDecoration: 'line-through',
-  fontWeight: 700,
-}
-
 /** Današnji dan: okvir u boji teksta, različit od svih oznaka vožnje. */
 const todayStyle: CSSProperties = {
   outline: '2px solid var(--mantine-color-text)',
@@ -171,18 +134,4 @@ const todayStyle: CSSProperties = {
 function todayIso(): string {
   const now = new Date()
   return `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`
-}
-
-const centered: CSSProperties = {
-  display: 'flex',
-  alignItems: 'center',
-  justifyContent: 'center',
-}
-
-const marker: CSSProperties = {
-  position: 'absolute',
-  top: 0,
-  right: 2,
-  fontSize: 9,
-  lineHeight: 1,
 }

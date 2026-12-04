@@ -14,9 +14,9 @@ import {
 import { useDisclosure } from '@mantine/hooks'
 import { modals } from '@mantine/modals'
 import { notifications } from '@mantine/notifications'
-import { IconCopy, IconPencil, IconTrash } from '@tabler/icons-react'
+import { IconCopy, IconPencil, IconPrinter, IconTrash } from '@tabler/icons-react'
 import { useState } from 'react'
-import { useNavigate, useParams } from 'react-router'
+import { Link, useNavigate, useParams } from 'react-router'
 import { errorMessage } from '@/api/errors'
 import { PageBreadcrumbs } from '@/components/PageBreadcrumbs'
 import { DetailSkeleton } from '@/components/Skeletons'
@@ -105,6 +105,15 @@ export function SeasonPage() {
           </Button>
           <Button variant="default" leftSection={<IconCopy size={16} />} onClick={copy.open}>
             Kopiraj
+          </Button>
+          <Button
+            variant="default"
+            leftSection={<IconPrinter size={16} />}
+            component={Link}
+            to={`/seasons/${data.id}/print`}
+            target="_blank"
+          >
+            Ispiši
           </Button>
           <Button
             variant="subtle"

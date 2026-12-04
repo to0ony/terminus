@@ -119,6 +119,36 @@ export function monthsOf(start: string, end: string): string[] {
   return months
 }
 
+/** ISO broj tjedna (tjedan počinje ponedjeljkom, prvi tjedan sadrži 4. siječnja). */
+export function isoWeek(date: string): number {
+  const day = new Date(`${date}T00:00:00Z`)
+  // Četvrtak istog tjedna određuje godinu tjedna.
+  day.setUTCDate(day.getUTCDate() - ((day.getUTCDay() + 6) % 7) + 3)
+  const firstThursday = new Date(Date.UTC(day.getUTCFullYear(), 0, 4))
+  firstThursday.setUTCDate(firstThursday.getUTCDate() - ((firstThursday.getUTCDay() + 6) % 7) + 3)
+  return 1 + Math.round((day.getTime() - firstThursday.getTime()) / (7 * 86_400_000))
+}
+
+/**
+ * Tjedni mjeseca (YYYY-MM-01) od ponedjeljka: svaki tjedan je sedam datuma,
+ * a dani izvan mjeseca su null.
+ */
+export function monthWeeks(month: string): (string | null)[][] {
+  const first = new Date(`${month}T00:00:00Z`)
+  const day = new Date(first)
+  day.setUTCDate(1 - ((first.getUTCDay() + 6) % 7))
+  const weeks: (string | null)[][] = []
+  while (weeks.length === 0 || day.getUTCMonth() === first.getUTCMonth()) {
+    const week: (string | null)[] = []
+    for (let i = 0; i < 7; i++) {
+      week.push(day.getUTCMonth() === first.getUTCMonth() ? day.toISOString().slice(0, 10) : null)
+      day.setUTCDate(day.getUTCDate() + 1)
+    }
+    weeks.push(week)
+  }
+  return weeks
+}
+
 /** Opis odstupanja: "kao Nedjelja", "ne vozi" ili "normalno". */
 export function dayModeLabel(season: Season, day: SeasonDay): string {
   if (day.mode === 'NoService') {

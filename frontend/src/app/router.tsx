@@ -46,6 +46,12 @@ export const router = createBrowserRouter([
                 }),
               },
               {
+                path: '/seasons/:seasonId/print',
+                lazy: async () => ({
+                  Component: (await import('@/features/seasons/SeasonPrintPage')).SeasonPrintPage,
+                }),
+              },
+              {
                 element: <AppLayout />,
                 children: [
                   {
