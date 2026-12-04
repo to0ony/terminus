@@ -42,6 +42,7 @@ const schema = z.object({
     .refine((value) => value === '' || isHttpUrl(value), 'Upiši ispravnu adresu (https://…).'),
   publicGtfsEnabled: z.boolean(),
   publicMapEnabled: z.boolean(),
+  pdfLogoEnabled: z.boolean(),
 })
 
 type SettingsForm = z.infer<typeof schema>
@@ -81,6 +82,7 @@ export function InstanceSettingsForm({ settings }: { settings: Settings }) {
         publicUrl: form.publicUrl || null,
         publicGtfsEnabled: form.publicGtfsEnabled,
         publicMapEnabled: form.publicMapEnabled,
+        pdfLogoEnabled: form.pdfLogoEnabled,
       },
       {
         onSuccess: (saved) => {
@@ -200,6 +202,33 @@ export function InstanceSettingsForm({ settings }: { settings: Settings }) {
 
         <Stack gap="md">
           <div>
+            <Title order={3}>PDF dokumenti</Title>
+            <Text size="sm" c="dimmed">
+              Izgled voznih redova stanica i linija te shema linija za ispis.
+            </Text>
+          </div>
+
+          <Controller
+            control={control}
+            name="pdfLogoEnabled"
+            render={({ field: { value, onChange, ...field } }) => (
+              <Switch
+                label="Logo u PDF-ovima"
+                description={
+                  settings.logoUrl
+                    ? 'Logo u zaglavlju svih PDF-ova. Isključeno: umjesto loga stoji naziv, a u voznom redu linije broj linije.'
+                    : 'Logo još nije postavljen; dok ga nema, PDF-ovi su bez loga i kad je ovo uključeno.'
+                }
+                checked={value}
+                onChange={(event) => onChange(event.currentTarget.checked)}
+                {...field}
+              />
+            )}
+          />
+        </Stack>
+
+        <Stack gap="md">
+          <div>
             <Title order={3}>Javni pristup</Title>
             <Text size="sm" c="dimmed">
               Javna adresa se koristi u QR kodovima na PDF voznim redovima.
@@ -302,5 +331,6 @@ function toForm(settings: Settings): SettingsForm {
     publicUrl: settings.publicUrl ?? '',
     publicGtfsEnabled: settings.publicGtfsEnabled,
     publicMapEnabled: settings.publicMapEnabled,
+    pdfLogoEnabled: settings.pdfLogoEnabled,
   }
 }

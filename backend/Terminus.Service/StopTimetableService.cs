@@ -119,7 +119,8 @@ public class StopTimetableService(
         var settings = await settingsService.GetAsync(cancellationToken);
 
         (byte[], bool)? logo = null;
-        if (settings.LogoUpdatedAt is not null)
+        // Logo samo ako je u postavkama uključen za PDF-ove.
+        if (settings.PdfLogoEnabled && settings.LogoUpdatedAt is not null)
         {
             var image = await settingsService.GetLogoAsync(cancellationToken);
             logo = (image.Content, image.ContentType == "image/svg+xml");

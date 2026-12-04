@@ -15,6 +15,9 @@ public class InstanceSettings : IAuditable
     public string? PublicUrl { get; set; }
     public bool PublicGtfsEnabled { get; set; }
     public bool PublicMapEnabled { get; set; }
+
+    /// <summary>Logo u zaglavlju PDF-ova (vozni redovi, sheme linija).</summary>
+    public bool PdfLogoEnabled { get; set; }
     public byte[]? Logo { get; set; }
     public string? LogoContentType { get; set; }
     public DateTime? LogoUpdatedAt { get; set; }

@@ -6193,6 +6193,7 @@ export interface components {
             publicUrl?: null | string;
             publicGtfsEnabled?: boolean;
             publicMapEnabled?: boolean;
+            pdfLogoEnabled?: boolean;
         };
         SettingsResponse: {
             displayName: null | string;
@@ -6201,6 +6202,7 @@ export interface components {
             publicUrl: null | string;
             publicGtfsEnabled: boolean;
             publicMapEnabled: boolean;
+            pdfLogoEnabled: boolean;
             logoUrl: null | string;
             /** Format: date-time */
             createdAt: null | string;

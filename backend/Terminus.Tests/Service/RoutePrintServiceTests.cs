@@ -46,19 +46,16 @@ public class RoutePrintServiceTests
         _b = AddStop("Bolnica");
     }
 
-    private RoutePrintService Service
-    {
-        get
-        {
-            var stops = new FakeStopRepository(_stops);
-            var timetable = new TimetableService(_timetable, _routes, stops, _departures);
-            var settings = new SettingsService(_settings,new FakeAgencyRepository(), new FixedTimeProvider(Now));
-            return new RoutePrintService(
-                _routes,
-                new RouteTimetablePdfService(_routes, _departures, timetable, settings),
-                new RouteDiagramService(_routes, _variants, stops, _departures, timetable, settings));
-        }
-    }
+    private SettingsService Settings => new(_settings, new FakeAgencyRepository(), new FixedTimeProvider(Now));
+
+    private TimetableService Timetable => new(_timetable, _routes, new FakeStopRepository(_stops), _departures);
+
+    private RouteTimetablePdfService TimetablePdf => new(_routes, _departures, Timetable, Settings);
+
+    private RoutePrintService Service => new(
+        _routes,
+        TimetablePdf,
+        new RouteDiagramService(_routes, _variants, new FakeStopRepository(_stops), _departures, Timetable, Settings));
 
     [Fact]
     public async Task GetPdfAsync_SkipsRoutesWithoutTrips()
@@ -94,7 +91,7 @@ public class RoutePrintServiceTests
     {
         var route = AddRoute("1");
         AddTrip(route);
-        _settings.Settings = new SettingsModel();
+        _settings.Settings = new SettingsModel { PdfLogoEnabled = true };
         _settings.Logo = new InstanceLogo(
             """<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 40"><rect width="120" height="40" fill="#1565C0"/></svg>"""u8.ToArray(),
             "image/svg+xml",
@@ -103,6 +100,19 @@ public class RoutePrintServiceTests
         var pdf = await Service.GetPdfAsync([route.Id], new RoutePrintOptions(true, false, DiagramOptions), Now, Ct);
 
         Assert.Equal("%PDF"u8.ToArray(), pdf.Content[..4]);
+    }
+
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public async Task LookAsync_UsesLogoOnlyWhenEnabledForPdf(bool enabled)
+    {
+        _settings.Settings = new SettingsModel { PdfLogoEnabled = enabled };
+        _settings.Logo = new InstanceLogo([0x89, 0x50, 0x4E, 0x47], "image/png", new DateTime(2026, 12, 1, 0, 0, 0, DateTimeKind.Utc));
+
+        var (_, logo) = await TimetablePdf.LookAsync(Ct);
+
+        Assert.Equal(enabled, logo is not null);
     }
 
     [Fact]

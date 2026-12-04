@@ -24,6 +24,12 @@ public interface ISettingsModel
     /// <summary>Je li karta uživo javno dostupna (/karta i /api/public/map).</summary>
     bool PublicMapEnabled { get; set; }
 
+    /// <summary>
+    /// Logo u zaglavlju PDF-ova (vozni redovi, sheme linija); bez toga se logo ne
+    /// ispisuje, ni kad je postavljen.
+    /// </summary>
+    bool PdfLogoEnabled { get; set; }
+
     /// <summary>Vrijeme zadnje promjene loga ili null ako logo nije postavljen. Samo za čitanje.</summary>
     DateTime? LogoUpdatedAt { get; set; }
 

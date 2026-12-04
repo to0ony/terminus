@@ -24,6 +24,9 @@ public class SettingsRequest
 
     /// <summary>Objavi kartu uživo bez prijave na /karta.</summary>
     public bool PublicMapEnabled { get; set; }
+
+    /// <summary>Logo u zaglavlju PDF-ova; isključeno se logo ne ispisuje nigdje.</summary>
+    public bool PdfLogoEnabled { get; set; }
 }
 
 /// <param name="LogoUrl">Adresa loga ili null ako nije postavljen.</param>
@@ -35,6 +38,7 @@ public record SettingsResponse(
     string? PublicUrl,
     bool PublicGtfsEnabled,
     bool PublicMapEnabled,
+    bool PdfLogoEnabled,
     string? LogoUrl,
     DateTime? CreatedAt,
     DateTime? UpdatedAt);
@@ -64,7 +68,8 @@ public static class SettingsMappings
         PrimaryTextColor = request.PrimaryTextColor,
         PublicUrl = request.PublicUrl,
         PublicGtfsEnabled = request.PublicGtfsEnabled,
-        PublicMapEnabled = request.PublicMapEnabled
+        PublicMapEnabled = request.PublicMapEnabled,
+        PdfLogoEnabled = request.PdfLogoEnabled
     };
 
     public static SettingsResponse ToResponse(this ISettingsModel model) => new(
@@ -74,6 +79,7 @@ public static class SettingsMappings
         model.PublicUrl,
         model.PublicGtfsEnabled,
         model.PublicMapEnabled,
+        model.PdfLogoEnabled,
         LogoUrl(model.LogoUpdatedAt),
         model.CreatedAt == default ? null : model.CreatedAt,
         model.UpdatedAt == default ? null : model.UpdatedAt);

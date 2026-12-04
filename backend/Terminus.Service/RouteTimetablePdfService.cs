@@ -49,13 +49,14 @@ public class RouteTimetablePdfService(
     /// Naziv iz postavki (bez njega prvi uneseni prijevoznik) i logo iz postavki
     /// i je li SVG; null bez loga.
     /// </summary>
-    private async Task<(string? OperatorName, (byte[] Content, bool IsSvg)? Logo)> LookAsync(CancellationToken cancellationToken)
+    internal async Task<(string? OperatorName, (byte[] Content, bool IsSvg)? Logo)> LookAsync(CancellationToken cancellationToken)
     {
         var settings = await settingsService.GetAsync(cancellationToken);
         var operatorName = settings.DisplayName ?? (await departureRepository.GetPrimaryAgencyAsync(cancellationToken))?.Name;
 
         (byte[], bool)? logo = null;
-        if (settings.LogoUpdatedAt is not null)
+        // Logo samo ako je u postavkama uključen za PDF-ove.
+        if (settings.PdfLogoEnabled && settings.LogoUpdatedAt is not null)
         {
             var image = await settingsService.GetLogoAsync(cancellationToken);
             logo = (image.Content, image.ContentType == "image/svg+xml");
