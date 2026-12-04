@@ -199,11 +199,17 @@ public class ServiceAlertService(IServiceAlertRepository repository, TimeProvide
                     .OfType<AlertRouteRef>()
                     .DistinctBy(r => r.Id)
                     .ToList();
+                var stops = a.Entities
+                    .Where(e => e.StopId is not null)
+                    .Select(e => references.Stops.GetValueOrDefault(e.StopId!.Value))
+                    .OfType<AlertStopRef>()
+                    .DistinctBy(s => s.Id)
+                    .ToList();
 
                 return new PublicAlert(
                     a.Id, a.Cause, a.Effect, a.Severity,
                     text.Language, text.Header, text.Description, text.Url,
-                    period.Start, period.End, routes);
+                    period.Start, period.End, routes, a.Entities, stops);
             })
             .ToList();
     }

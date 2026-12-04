@@ -133,4 +133,14 @@ public record PublicAlertResponse(
     string? Url,
     DateTime Start,
     DateTime? End,
-    IReadOnlyList<AlertRouteResponse> Routes);
+    IReadOnlyList<AlertRouteResponse> Routes,
+    IReadOnlyList<PublicAlertTargetResponse> Targets,
+    IReadOnlyList<AlertStopResponse> Stops);
+
+/// <summary>Selektor obavijesti: sva navedena polja vrijede zajedno (GTFS-RT EntitySelector).</summary>
+public record PublicAlertTargetResponse(
+    Guid? AgencyId,
+    Guid? RouteId,
+    RouteType? RouteType,
+    TripDirection? DirectionId,
+    Guid? StopId);

@@ -6,7 +6,8 @@ import { MapView } from '@/components/map/MapView'
 import type { MapStyleSetting } from '@/components/map/mapStyles'
 import type { GeoBounds, MapStop, StopAreaParams } from '@/features/stops/queries'
 import { useLiveApi } from './api'
-import { busIcon, stopColor } from './icons'
+import type { AlertStopPoint } from './alerts'
+import { alertColors, alertIcon, busIcon, stopColor } from './icons'
 import type { LiveRouteDay } from './queries'
 import { vehicleAt } from './simulation'
 import { routeLines, type Vehicle } from './tracks'
@@ -23,6 +24,8 @@ const routeStopsSource = 'live-route-stops'
 const vehiclesSource = 'live-vehicles'
 const stopIcon = 'live-stop'
 const vehicleIconPrefix = 'live-vehicle-'
+const alertsSource = 'live-alert-stops'
+const alertIconPrefix = 'live-alert-'
 
 /** Klik na ove slojeve bira stanicu. */
 const stopLayers = ['live-stops-dot', 'live-stops-icon', 'live-route-stops']
@@ -49,6 +52,8 @@ interface LiveMapProps extends BoxProps {
   pickerBottom?: number
   /** Gumb "moja lokacija" (javna karta). */
   geolocate?: boolean
+  /** Stanice s aktivnom obavijesti: trokut upozorenja uz ikonu stanice. */
+  alertStops?: AlertStopPoint[]
 }
 
 /**
@@ -71,6 +76,7 @@ export function LiveMap({
   followPadding,
   pickerBottom,
   geolocate,
+  alertStops = [],
   ...boxProps
 }: LiveMapProps) {
   const [map, setMap] = useState<Map | null>(null)
@@ -85,11 +91,15 @@ export function LiveMap({
   })
 
   const handleReady = (instance: Map) => {
-    // Ikone se crtaju odmah; karta ih traži i nakon promjene podloge.
-    instance.on('styleimagemissing', (event) => {
-      const id = event.id
+    // Ikone se crtaju odmah; karta ih traži i nakon promjene podloge. MapLibre 6
+    // čeka resolver prije crtanja (događaj styleimagemissing je za to prekasno:
+    // ikona bi se pojavila tek kad se izvor ponovno iscrta).
+    instance.setMissingStyleImageResolver((id) => {
       if (id === stopIcon) {
         const { image, pixelRatio } = busIcon(stopColor, 18)
+        instance.addImage(id, image, { pixelRatio })
+      } else if (id.startsWith(alertIconPrefix)) {
+        const { image, pixelRatio } = alertIcon(`#${id.slice(alertIconPrefix.length)}`, 14)
         instance.addImage(id, image, { pixelRatio })
       } else if (id.startsWith(vehicleIconPrefix)) {
         const { image, pixelRatio } = busIcon(`#${id.slice(vehicleIconPrefix.length)}`, 30)
@@ -161,6 +171,21 @@ export function LiveMap({
         'text-optional': true,
       },
       paint: { 'text-color': stopColor, 'text-halo-color': '#ffffff', 'text-halo-width': 1.5 },
+    })
+
+    // Trokut gore desno od ikone stanice; ispod vozila, iznad stanica.
+    instance.addSource(alertsSource, { type: 'geojson', data: emptyPoints })
+    instance.addLayer({
+      id: 'live-alert-stops',
+      type: 'symbol',
+      source: alertsSource,
+      minzoom: 12,
+      layout: {
+        'icon-image': ['concat', alertIconPrefix, ['get', 'color']],
+        'icon-allow-overlap': true,
+        'icon-ignore-placement': true,
+        'icon-offset': ['step', ['zoom'], ['literal', [5, -5]], 15, ['literal', [10, -10]]],
+      },
     })
 
     instance.addSource(routeStopsSource, { type: 'geojson', data: emptyPoints })
@@ -267,6 +292,17 @@ export function LiveMap({
     }
     map.getSource<GeoJSONSource>(stopsSource)?.setData(stopFeatures(stops.data.stops))
   }, [map, stops.data])
+
+  useEffect(() => {
+    map?.getSource<GeoJSONSource>(alertsSource)?.setData({
+      type: 'FeatureCollection',
+      features: alertStops.map((stop) => ({
+        type: 'Feature',
+        geometry: { type: 'Point', coordinates: [stop.longitude, stop.latitude] },
+        properties: { id: stop.id, color: (alertColors[stop.severity] ?? '#868e96').slice(1) },
+      })),
+    })
+  }, [map, alertStops])
 
   useEffect(() => {
     map?.setFilter('live-stop-selected', ['==', ['get', 'id'], selectedStopId ?? ''])

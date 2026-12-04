@@ -1,5 +1,6 @@
-import { Box, Text, UnstyledButton } from '@mantine/core'
-import { IconBus, IconChevronDown, IconChevronUp } from '@tabler/icons-react'
+import { Box, Group, Text, UnstyledButton } from '@mantine/core'
+import { IconAlertTriangle, IconBus, IconChevronDown, IconChevronUp } from '@tabler/icons-react'
+import { severityColors } from '@/features/alerts/labels'
 import { type CSSProperties, Fragment, type ReactNode, useState } from 'react'
 import { formatTime } from './clock'
 import classes from './LiveMapPage.module.css'
@@ -15,6 +16,8 @@ interface TripTimelineProps {
   fromStopId: string
   fromSeconds: number
   time: number
+  /** Stanice koje obavijest pogađa za ovu liniju, s ozbiljnosti (trokut uz naziv). */
+  alertedStops?: Map<string, string>
 }
 
 /**
@@ -29,6 +32,7 @@ export function TripTimeline({
   fromStopId,
   fromSeconds,
   time,
+  alertedStops,
 }: TripTimelineProps) {
   const [showEarlier, setShowEarlier] = useState(false)
   const [showAll, setShowAll] = useState(false)
@@ -110,9 +114,19 @@ export function TripTimeline({
               <div className={classes.rail}>
                 {vehicleHere ? <RailBus color={color} /> : <div className={classes.dot} />}
               </div>
-              <Text size="sm" fw={here ? 600 : 400} style={{ flex: 1, minWidth: 0 }} lineClamp={1}>
-                {stopNames.get(stopTime.stopId) ?? ''}
-              </Text>
+              <Group gap={4} wrap="nowrap" style={{ flex: 1, minWidth: 0 }}>
+                <Text size="sm" fw={here ? 600 : 400} lineClamp={1}>
+                  {stopNames.get(stopTime.stopId) ?? ''}
+                </Text>
+                {alertedStops?.has(stopTime.stopId) && (
+                  <IconAlertTriangle
+                    size={14}
+                    color={`var(--mantine-color-${severityColors[alertedStops.get(stopTime.stopId) as keyof typeof severityColors]}-6)`}
+                    style={{ flexShrink: 0 }}
+                    aria-label="Obavijest za ovu stanicu"
+                  />
+                )}
+              </Group>
               <Text size="sm" fw={here ? 600 : 500} style={{ flexShrink: 0 }}>
                 {i > from && (
                   <Text span size="xs" c="dimmed" mr={6}>

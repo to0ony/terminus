@@ -55,3 +55,61 @@ export function busIcon(fill: string, size: number): { image: ImageData; pixelRa
 
   return { image: context.getImageData(0, 0, total, total), pixelRatio }
 }
+
+/** Boje oznake obavijesti po ozbiljnosti (Mantine 6). */
+export const alertColors: Record<string, string> = {
+  Severe: '#e03131',
+  Warning: '#f08c00',
+  Info: '#1c7ed6',
+  UnknownSeverity: '#868e96',
+}
+
+/**
+ * Trokut upozorenja s uskličnikom (kao na Google kartama), bijelog ruba, za
+ * stanicu na koju se odnosi obavijest.
+ */
+export function alertIcon(fill: string, size: number): { image: ImageData; pixelRatio: number } {
+  const pad = 3
+  const total = (size + 2 * pad) * pixelRatio
+  const canvas = document.createElement('canvas')
+  canvas.width = total
+  canvas.height = total
+  const context = canvas.getContext('2d')!
+  context.scale(pixelRatio, pixelRatio)
+
+  const top = pad + 1
+  const bottom = pad + size - 1
+  const left = pad
+  const right = pad + size
+  const triangle = new Path2D()
+  triangle.moveTo((left + right) / 2, top)
+  triangle.lineTo(right, bottom)
+  triangle.lineTo(left, bottom)
+  triangle.closePath()
+
+  context.shadowColor = 'rgba(0, 0, 0, 0.35)'
+  context.shadowBlur = 3
+  context.shadowOffsetY = 1
+  context.lineJoin = 'round'
+  context.lineWidth = 3
+  context.strokeStyle = '#ffffff'
+  context.stroke(triangle)
+  context.shadowColor = 'transparent'
+  context.fillStyle = fill
+  context.fill(triangle)
+
+  const x = (left + right) / 2
+  context.strokeStyle = '#ffffff'
+  context.lineCap = 'round'
+  context.lineWidth = Math.max(1.6, size * 0.12)
+  context.beginPath()
+  context.moveTo(x, top + size * 0.32)
+  context.lineTo(x, top + size * 0.58)
+  context.stroke()
+  context.beginPath()
+  context.arc(x, top + size * 0.74, context.lineWidth * 0.55, 0, 2 * Math.PI)
+  context.fillStyle = '#ffffff'
+  context.fill()
+
+  return { image: context.getImageData(0, 0, total, total), pixelRatio }
+}

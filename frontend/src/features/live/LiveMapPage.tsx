@@ -12,6 +12,7 @@ import {
   UnstyledButton,
 } from '@mantine/core'
 import {
+  IconAlertTriangle,
   IconArrowLeft,
   IconBus,
   IconClick,
@@ -23,6 +24,8 @@ import { createElement, type ReactNode, useMemo, useState } from 'react'
 import { RouteBadge } from '@/features/routes/RouteBadge'
 import { routeTypeIcon } from '@/features/routes/routeTypes'
 import type { MapStop } from '@/features/stops/queries'
+import { type PublicAlert, usePublicAlerts } from '@/features/alerts/queries'
+import { severityColors } from '@/features/alerts/labels'
 import { type LiveNetworkDay, useLiveApi } from './api'
 import { addDays, browserTimeZone, day as daySeconds, formatDay, formatTime } from './clock'
 import { ClockPanel } from './ClockPanel'
@@ -30,6 +33,14 @@ import { TripTimeline } from './TripTimeline'
 import { DepartureStrip } from './DepartureStrip'
 import { type Departure, departuresFrom, minutesUntil, sameDirection } from './departures'
 import { LiveMap } from './LiveMap'
+import {
+  alertedStopsOfRoute,
+  alertsAtStop,
+  alertsForDeparture,
+  alertsForRoute,
+  alertStopPoints,
+} from './alerts'
+import { LiveAlertList } from './LiveAlerts'
 import classes from './LiveMapPage.module.css'
 import type { LiveRouteDay } from './queries'
 import { vehicleAt } from './simulation'
@@ -77,6 +88,10 @@ export function LiveMapView({ standalone, brand }: LiveMapViewProps) {
   )
   const day = live.data ?? null
   const network = liveApi.useLiveNetwork(showAll, clock.date)
+  // Obavijesti koje sada vrijede (javni API, i u dashboardu); osvježavaju se svake minute.
+  const alertsQuery = usePublicAlerts({})
+  const alerts = useMemo(() => alertsQuery.data ?? [], [alertsQuery.data])
+  const alertStops = useMemo(() => alertStopPoints(alerts), [alerts])
 
   // Vrijeme se računa u zoni prijevoznika čim se ona zna.
   const knownZone = day?.timeZone ?? network.data?.timeZone
@@ -198,6 +213,7 @@ export function LiveMapView({ standalone, brand }: LiveMapViewProps) {
           }
           pickerBottom={mobile ? 84 : 10}
           geolocate={liveApi.isPublic}
+          alertStops={alertStops}
         />
       )}
 
@@ -239,6 +255,7 @@ export function LiveMapView({ standalone, brand }: LiveMapViewProps) {
           <StopPanel
             key={stop.id}
             stop={stop}
+            alerts={alerts}
             date={clock.date}
             time={clock.time}
             timeZone={timeZone}
@@ -418,6 +435,8 @@ function VehiclePanel({
 
 interface StopPanelProps {
   stop: MapStop
+  /** Obavijesti koje sada vrijede; panel bira one za stanicu. */
+  alerts: PublicAlert[]
   date: string
   time: number
   timeZone: string
@@ -436,6 +455,7 @@ interface StopPanelProps {
 /** Stanica: polasci do kraja dana, a nakon klika na polazak njegov smjer. */
 function StopPanel({
   stop,
+  alerts,
   date,
   time,
   timeZone,
@@ -455,6 +475,22 @@ function StopPanel({
   const routeTypes = useMemo(
     () => new Map(routes.data?.map((r) => [r.id, r.routeType]) ?? []),
     [routes.data],
+  )
+  // Stanica, njezin kolodvor i peroni s kojih kreću polasci (za kolodvor).
+  const stopIds = useMemo(
+    () =>
+      new Set(
+        [
+          stop.id,
+          stop.parentStationId,
+          ...(departures.data?.departures.map((d) => d.stopId) ?? []),
+        ].filter((id): id is string => Boolean(id)),
+      ),
+    [stop.id, stop.parentStationId, departures.data],
+  )
+  const stopAlerts = useMemo(
+    () => alertsAtStop(alerts, stopIds, new Set(routes.data?.map((r) => r.id) ?? [])),
+    [alerts, stopIds, routes.data],
   )
   // Polasci od sada; odabrani ostaje i kad prođe, da se vidi njegov smjer.
   const upcoming = useMemo(
@@ -489,6 +525,11 @@ function StopPanel({
     <DepartureRow
       key={`${departure.dayOffset}-${departure.tripId}-${departure.seconds}`}
       departure={departure}
+      alert={
+        // Prvo obavijest za liniju baš na ovoj stanici, inače bilo koja za liniju.
+        alertsForDeparture(stopAlerts, departure, stopIds)[0] ??
+        alertsForRoute(alerts, departure.routeId)[0]
+      }
       routeType={routeTypes.get(departure.routeId)}
       time={rowTime}
       nextDayLabel={nextDayLabel}
@@ -534,6 +575,7 @@ function StopPanel({
             <Loader size="sm" />
           ) : selected ? (
             <DirectionPanel
+              alerts={alerts}
               selected={selected}
               departures={directionList}
               time={selectedTime}
@@ -545,6 +587,11 @@ function StopPanel({
             />
           ) : (
             <Stack gap={2}>
+              {stopAlerts.length > 0 && (
+                <Box mb="xs">
+                  <LiveAlertList alerts={stopAlerts} limit={3} />
+                </Box>
+              )}
               {remaining.length === 0 && (
                 <Text size="sm" c="dimmed" mb="xs">
                   {tomorrowList.length > 0
@@ -587,12 +634,15 @@ const tomorrowPreview = 8
 /** Polazak u popisu stanice: vrsta prijevoza, linija, smjer i vrijeme. */
 function DepartureRow({
   departure,
+  alert,
   routeType,
   time,
   nextDayLabel,
   onSelect,
 }: {
   departure: Departure
+  /** Najozbiljnija obavijest za liniju polaska na ovoj stanici. */
+  alert: PublicAlert | undefined
   routeType: number | undefined
   /** Sat gledan od ponoći dana polaska. */
   time: number
@@ -612,9 +662,19 @@ function DepartureRow({
           <RouteTypeIcon routeType={routeType} />
           <RouteBadge route={routeOf(departure)} size="sm" />
           <div style={{ minWidth: 0 }}>
-            <Text size="sm" lineClamp={1}>
-              {departure.headsign}
-            </Text>
+            <Group gap={4} wrap="nowrap">
+              <Text size="sm" lineClamp={1}>
+                {departure.headsign}
+              </Text>
+              {alert && (
+                <IconAlertTriangle
+                  size={15}
+                  color={`var(--mantine-color-${severityColors[alert.severity]}-6)`}
+                  style={{ flexShrink: 0 }}
+                  aria-label={alert.header}
+                />
+              )}
+            </Group>
             {departure.platform && (
               <Text size="xs" c="dimmed">
                 Peron {departure.platform}
@@ -630,6 +690,7 @@ function DepartureRow({
 
 /** Smjer odabranog polaska: ostala vremena gore, pa vozila koja upravo voze. */
 function DirectionPanel({
+  alerts,
   selected,
   departures,
   time,
@@ -639,6 +700,7 @@ function DirectionPanel({
   selectedVehicle,
   onSelectVehicle,
 }: {
+  alerts: PublicAlert[]
   selected: Departure
   departures: Departure[]
   time: number
@@ -649,6 +711,15 @@ function DirectionPanel({
   onSelectVehicle: (key: string) => void
 }) {
   const stopNames = useMemo(() => new Map(view?.day.stops.map((s) => [s.id, s.name]) ?? []), [view])
+  // Obavijesti cijele linije, i kad se gleda sa stanice koju ne spominju (kao Google karte).
+  const routeAlerts = useMemo(
+    () => alertsForRoute(alerts, selected.routeId),
+    [alerts, selected.routeId],
+  )
+  const alertedStops = useMemo(
+    () => alertedStopsOfRoute(alerts, selected.routeId),
+    [alerts, selected.routeId],
+  )
   const selectedTrip = view?.vehicles.find(
     (v) => v.trip.id === selected.tripId && !v.trip.previousDay,
   )
@@ -665,6 +736,8 @@ function DirectionPanel({
           {selected.headsign}
         </Text>
       </Group>
+
+      <LiveAlertList alerts={routeAlerts} />
 
       <Stack gap={6}>
         <Text size="xs" c="dimmed" tt="uppercase" fw={600}>
@@ -693,6 +766,7 @@ function DirectionPanel({
             fromStopId={selected.stopId}
             fromSeconds={selected.seconds}
             time={time}
+            alertedStops={alertedStops}
           />
         </Stack>
       )}

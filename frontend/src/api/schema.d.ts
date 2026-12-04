@@ -6465,6 +6465,15 @@ export interface components {
             /** Format: date-time */
             end: null | string;
             routes: components["schemas"]["AlertRouteResponse"][];
+            targets: components["schemas"]["PublicAlertTargetResponse"][];
+            stops: components["schemas"]["AlertStopResponse"][];
+        };
+        PublicAlertTargetResponse: {
+            agencyId: null | string;
+            routeId: null | string;
+            routeType: null | components["schemas"]["RouteType"];
+            directionId: null | components["schemas"]["TripDirection"];
+            stopId: null | string;
         };
         PublicSettingsResponse: {
             displayName: null | string;

@@ -67,7 +67,7 @@ public static class ServiceAlertMappings
                         ? route.ToResponse()
                         : null,
                     e.StopId is Guid stopId && references.Stops.TryGetValue(stopId, out var stop)
-                        ? new AlertStopResponse(stop.Id, stop.Code, stop.Name, stop.PlatformCode, stop.Latitude, stop.Longitude)
+                        ? stop.ToResponse()
                         : null))
                 .ToList(),
             alert.PublishedAt,
@@ -90,7 +90,9 @@ public static class ServiceAlertMappings
         alert.Url,
         alert.Start,
         alert.End,
-        alert.Routes.Select(r => r.ToResponse()).ToList());
+        alert.Routes.Select(r => r.ToResponse()).ToList(),
+        alert.Targets.Select(e => new PublicAlertTargetResponse(e.AgencyId, e.RouteId, e.RouteType, e.DirectionId, e.StopId)).ToList(),
+        alert.Stops.Select(s => s.ToResponse()).ToList());
 
     public static ServiceAlertFilter ToFilter(this ServiceAlertListQuery query) => new()
     {
@@ -104,4 +106,7 @@ public static class ServiceAlertMappings
 
     private static AlertRouteResponse ToResponse(this AlertRouteRef route) => new(
         route.Id, route.Code, route.ShortName, route.LongName, route.Color, route.TextColor, route.RouteType);
+
+    private static AlertStopResponse ToResponse(this AlertStopRef stop) => new(
+        stop.Id, stop.Code, stop.Name, stop.PlatformCode, stop.Latitude, stop.Longitude);
 }

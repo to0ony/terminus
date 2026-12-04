@@ -71,6 +71,8 @@ public sealed record AlertFeedFile(byte[] Content, string ContentType);
 
 /// <summary>Obavijest kako je vidi putnik: tekst na jednom jeziku i trenutno razdoblje.</summary>
 /// <param name="Routes">Linije koje selektori izričito navode.</param>
+/// <param name="Targets">Selektori (na što se odnosi), npr. za oznake na karti i uz polaske.</param>
+/// <param name="Stops">Stanice koje selektori navode, s položajem za kartu.</param>
 public sealed record PublicAlert(
     Guid Id,
     AlertCause Cause,
@@ -82,4 +84,6 @@ public sealed record PublicAlert(
     string? Url,
     DateTime Start,
     DateTime? End,
-    IReadOnlyList<AlertRouteRef> Routes);
+    IReadOnlyList<AlertRouteRef> Routes,
+    IReadOnlyList<IServiceAlertEntityModel> Targets,
+    IReadOnlyList<AlertStopRef> Stops);

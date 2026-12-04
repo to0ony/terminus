@@ -261,6 +261,9 @@ public class ServiceAlertServiceTests
 
         Assert.Equal(route, Assert.Single(alerts).Id);
         Assert.Equal("7", Assert.Single(alerts[0].Routes).Code);
+        Assert.Equal(Kolodvor.Id, Assert.Single(alerts[0].Stops).Id);
+        var target = Assert.Single(alerts[0].Targets);
+        Assert.Equal((Route7.Id, Kolodvor.Id), (target.RouteId, target.StopId));
     }
 
     [Fact]
