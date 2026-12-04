@@ -21,6 +21,8 @@ export interface DayTypeGroup {
   id: string
   name: string
   status: SeasonStatus
+  /** Prvi dan sezone (YYYY-MM-DD); null za kalendare izvan sezona. */
+  startDate: string | null
   options: DayTypeOption[]
 }
 
@@ -48,6 +50,7 @@ export function dayTypeGroups(
     .map((season) => ({
       id: season.id,
       name: season.name,
+      startDate: season.startDate,
       status:
         season.endDate < today ? 'expired' : season.startDate > today ? 'upcoming' : 'current',
       options: season.dayTypes.map((t, index) => ({
@@ -71,7 +74,13 @@ export function dayTypeGroups(
       groupId: otherGroupId,
     }))
   if (others.length > 0) {
-    groups.push({ id: otherGroupId, name: 'Ostali kalendari', status: 'other', options: others })
+    groups.push({
+      id: otherGroupId,
+      name: 'Ostali kalendari',
+      status: 'other',
+      startDate: null,
+      options: others,
+    })
   }
   return groups.filter((g) => g.options.length > 0)
 }

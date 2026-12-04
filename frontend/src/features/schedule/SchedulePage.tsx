@@ -81,6 +81,7 @@ import {
   statusLabel,
 } from './dayTypes'
 import { routeLabel } from '@/features/routes/routeLabel'
+import { formatDate } from '@/lib/format'
 import { isCtrl, isTyping } from '@/lib/keyboard'
 
 const noCalendar = '00000000-0000-0000-0000-000000000000'
@@ -232,7 +233,9 @@ export function SchedulePage() {
                     <Group gap={6} wrap="nowrap">
                       <span>{g.name}</span>
                       <Text span size="xs" c="dimmed">
-                        {statusLabel[g.status]}
+                        {g.status === 'upcoming' && g.startDate
+                          ? `buduća · od ${formatDate(g.startDate)}`
+                          : statusLabel[g.status]}
                       </Text>
                     </Group>
                   )
@@ -242,10 +245,18 @@ export function SchedulePage() {
               {group.status !== 'other' && (
                 <Badge
                   variant="light"
-                  color={group.status === 'current' ? 'green' : 'gray'}
+                  color={
+                    group.status === 'current'
+                      ? 'green'
+                      : group.status === 'upcoming'
+                        ? 'orange'
+                        : 'gray'
+                  }
                   tt="none"
                 >
-                  {statusLabel[group.status]}
+                  {group.status === 'upcoming' && group.startDate
+                    ? `buduća · počinje ${formatDate(group.startDate)}`
+                    : statusLabel[group.status]}
                 </Badge>
               )}
             </Group>

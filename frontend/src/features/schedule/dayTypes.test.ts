@@ -41,6 +41,8 @@ describe('dayTypeGroups', () => {
     ])
     expect(groups[3].options.map((o) => o.id)).toEqual(['gtfs'])
     expect(groups[1].options[0]).toMatchObject({ name: 'Radni dan', count: 5 })
+    expect(groups[2].startDate).toBe('2027-01-01')
+    expect(groups[3].startDate).toBeNull()
   })
 })
 
