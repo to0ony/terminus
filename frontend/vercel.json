@@ -3,7 +3,10 @@
   "rewrites": [
     { "source": "/api/:path*", "destination": "https://terminus.digitalnavizura.com/api/:path*" },
     { "source": "/health", "destination": "https://terminus.digitalnavizura.com/health" },
-    { "source": "/openapi/:path*", "destination": "https://terminus.digitalnavizura.com/openapi/:path*" },
+    {
+      "source": "/openapi/:path*",
+      "destination": "https://terminus.digitalnavizura.com/openapi/:path*"
+    },
     { "source": "/(.*)", "destination": "/index.html" }
   ]
 }
